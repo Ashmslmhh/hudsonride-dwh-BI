@@ -17,7 +17,7 @@ END $$;
 BEGIN;
 
 DROP MATERIALIZED VIEW IF EXISTS mart.trip_daily, mart.station_hourly, mart.weather_hourly, mart.route_monthly CASCADE;
-DROP VIEW IF EXISTS mart.station, mart.kpi_monthly, mart.etl_run_history, mart.dq_latest CASCADE;
+DROP VIEW IF EXISTS mart.station, mart.kpi_monthly, mart.etl_run_history, mart.dq_latest, mart.etl_step_latest CASCADE;
 
 -- Stasiun dengan nama dan lokasi terkini (versi SCD2 lama dipetakan ke nama terkini)
 CREATE VIEW mart.station AS
@@ -61,7 +61,9 @@ CREATE MATERIALIZED VIEW mart.weather_hourly AS
 SELECT w.obs_datetime, d.full_date, d.year_month, d.day_type, d.is_holiday, w.hour,
        w.weather_condition, w.temperature_c, w.precip_mm, w.wind_speed_ms, w.visibility_km,
        w.temp_band, w.rain_band, w.wind_band, w.is_imputed,
-       COALESCE(sum(h.departures), 0) AS trips
+       COALESCE(sum(h.departures), 0)        AS trips,
+       COALESCE(sum(h.member_departures), 0) AS member_trips,
+       COALESCE(sum(h.casual_departures), 0) AS casual_trips
 FROM dw.dim_weather w
 JOIN dw.dim_date d ON d.date_key = w.date_key
 LEFT JOIN dw.fact_station_hourly h ON h.weather_key = w.weather_key
@@ -106,6 +108,14 @@ CREATE VIEW mart.dq_latest AS
 SELECT q.batch_id, q.check_name, q.severity, q.expected, q.actual, q.passed, q.checked_at
 FROM audit.dq_result q
 WHERE q.batch_id = (SELECT batch_id FROM audit.dq_result ORDER BY checked_at DESC LIMIT 1);
+
+-- Kualitas Data: tahapan run full load sukses terakhir (rekonsiliasi sumber -> staging -> DWH)
+CREATE VIEW mart.etl_step_latest AS
+SELECT s.batch_id, s.step, s.status, s.rows_in, s.rows_out, s.rows_rejected, s.duration_sec, s.message, s.logged_at
+FROM audit.etl_step_log s
+WHERE s.batch_id = (SELECT batch_id FROM audit.etl_run
+                    WHERE run_mode = 'full' AND status LIKE 'SUCCESS%'
+                    ORDER BY started_at DESC LIMIT 1);
 
 CREATE INDEX ON mart.trip_daily (full_date);
 CREATE INDEX ON mart.station_hourly (full_date, station_id);

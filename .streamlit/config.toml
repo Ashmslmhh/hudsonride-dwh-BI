@@ -1,0 +1,43 @@
+# SALINAN dari dashboard/.streamlit/config.toml untuk Streamlit Community Cloud,
+# yang hanya membaca config.toml di root repository. Bila tema diubah, ubah KEDUA file.
+# Tema dashboard HudsonRide: memakai opsi tema resmi Streamlit (tanpa CSS yang mengubah tata letak Streamlit).
+# Palet: teal (#2f6f73) sebagai warna utama, peach/oranye (#d4672c) sebagai aksen, latar putih seperti panel referensi.
+
+[theme]
+base = "light"
+primaryColor = "#2f6f73"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f1f6f5"
+textColor = "#1f2d2e"
+linkColor = "#2f6f73"
+borderColor = "#e1e9e8"
+showWidgetBorder = true
+baseRadius = "14px"
+buttonRadius = "full"
+font = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+baseFontSize = 15
+headingFontWeights = [800, 700, 700, 600, 600, 600]
+metricValueFontSize = "1.75rem"
+metricValueFontWeight = 800
+showSidebarBorder = false
+dataframeHeaderBackgroundColor = "#f1f6f5"
+chartCategoricalColors = ["#2f6f73", "#d4672c", "#84b0a9", "#e9a27c", "#1e4a4d", "#b8c9c7"]
+orangeColor = "#d4672c"
+greenColor = "#2f6f73"
+
+[theme.sidebar]
+backgroundColor = "#2f5f64"
+secondaryBackgroundColor = "#3d7176"
+textColor = "#ffffff"
+primaryColor = "#f4c7b0"
+borderColor = "#4f8186"
+linkColor = "#f4c7b0"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"

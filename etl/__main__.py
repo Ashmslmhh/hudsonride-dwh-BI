@@ -5,6 +5,7 @@
   python -m etl run --no-backup          tanpa pg_dump
   python -m etl dr-drill                 restore backup terbaru ke database uji (butuh hak CREATEDB, mis. hr_admin)
   python -m etl dr-drill --fresh-backup  buat backup baru dulu (pg_dump), lalu uji pemulihannya
+  python -m etl publish-cloud            salin schema mart ke PostgreSQL cloud (Neon) untuk dashboard online
 """
 import argparse
 import os
@@ -20,6 +21,7 @@ def main(argv=None):
     r.add_argument('--batch-id', default=None)
     d = sub.add_parser('dr-drill', help='uji pemulihan backup terbaru dan ukur RTO')
     d.add_argument('--fresh-backup', action='store_true', help='buat backup baru sebelum uji pemulihan')
+    sub.add_parser('publish-cloud', help='salin schema mart ke PostgreSQL cloud (CLOUD_DATABASE_URL)')
     args = ap.parse_args(argv)
 
     if getattr(args, 'no_backup', False):
@@ -31,6 +33,9 @@ def main(argv=None):
         if args.no_backup:
             p.RUN_BACKUP = False
         status = p.run_all(run_months=months, batch_id=args.batch_id)
+        if status.startswith('SUCCESS'):
+            from etl import publish
+            publish.publish()          # dilewati bila CLOUD_DATABASE_URL kosong
         return 0 if status.startswith('SUCCESS') else 1
     if args.cmd == 'dr-drill':
         p.init()
@@ -47,6 +52,22 @@ def main(argv=None):
             raise
         p.audit_run_end('SUCCESS', message=f'RTO terukur {rto:.1f} detik')
         p.logger.info(f'RTO terukur: {rto:.1f} detik')
+        return 0
+    if args.cmd == 'publish-cloud':
+        from etl import publish
+        if not publish.cloud_url():
+            p.logger.error('CLOUD_DATABASE_URL belum diisi di .env')
+            return 1
+        p.init()
+        p._ensure_schema()
+        p.audit_run_start('publish_cloud', None)
+        try:
+            rows = publish.publish()
+        except Exception as e:
+            p.audit_run_end('FAILED', message=f'{type(e).__name__}: {e}'[:4000])
+            raise
+        total = sum(rows.values())
+        p.audit_run_end('SUCCESS', rows_loaded=total, message=f'{len(rows)} objek mart dipublikasikan ke cloud')
         return 0
     return 1
 

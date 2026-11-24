@@ -9,7 +9,8 @@ melalui data mart per stakeholder.
 Data sumber (data/) ──► raw zone ──► transform T1–T17 ──► staging (stg) ──► DWH (dw) ──► data mart (mart) ──► dashboard
                          _manifest     Python/pandas        CSV + \copy       1 transaksi     materialized view
                                                                             + rekonsiliasi
-   Airflow DAG hudsonride_etl: prepare → extract → transform → load_dw → dq_checks → build_mart → backup_dw → finish
+   Airflow DAG hudsonride_etl: prepare → extract → transform → load_dw → dq_checks → build_mart → backup_dw → finish → publish_cloud
+                                                                                          (salinan mart ke Neon ──► dashboard online)
    + hudsonride_weather_daily (harian) dan hudsonride_holiday_yearly (tahunan)
 ```
 
@@ -25,9 +26,10 @@ Data sumber (data/) ──► raw zone ──► transform T1–T17 ──► st
 | `dags/hudsonride_common.py` | Retry, pool `hudsonride`, notifikasi email GAGAL/PERINGATAN |
 | `sql/01_schema.sql` … `03_dq_checks.sql` | Schema stg/dw/audit, load satu transaksi, 14 pemeriksaan kualitas data |
 | `sql/04_rbac.sql` | Role `hr_admin`, `hr_etl`, `hr_analyst`, `hr_dashboard` dan hak aksesnya |
-| `sql/05_datamart.sql` | Data mart: `trip_daily`, `station_hourly`, `weather_hourly`, `route_monthly`, `kpi_monthly`, `dq_latest` |
+| `sql/05_datamart.sql` | Data mart: `trip_daily`, `station_hourly`, `weather_hourly`, `route_monthly`, `kpi_monthly`, `dq_latest`, `etl_step_latest` |
 | `sql/hudsonride_dw_schema*.sql` | DDL schema dw (PostgreSQL) dan versi MySQL Workbench untuk menggambar ERD |
-| `docker-compose.yml`, `docker/` | PostgreSQL 16, pgAdmin 4, Airflow 2.10 (LocalExecutor) |
+| `dashboard/` | Dashboard Streamlit 5 halaman; hanya membaca schema `mart` sebagai `hr_dashboard` |
+| `docker-compose.yml`, `docker/` | PostgreSQL 16, pgAdmin 4, Airflow 2.10 (LocalExecutor), dashboard Streamlit |
 | `data/` | Tempat data sumber (tidak di-commit), lihat `data/README.md` |
 
 ## Menjalankan dengan Docker (Windows 10/11)
@@ -51,6 +53,9 @@ Prasyarat: Docker Desktop (WSL 2) berjalan, Git, RAM ≥ 8 GB.
    dan isi `run_months` = `2024-12`. Lihat progres di tab **Graph**; log tiap task ada di tab **Logs**.
 5. **Lihat database di pgAdmin.** Buka http://localhost:5050, server **HudsonRide DWH** sudah terdaftar
    (password = `POSTGRES_PASSWORD`). Schema: `stg`, `dw`, `audit`, `mart`.
+6. **Buka dashboard.** http://localhost:8501. Dashboard membaca schema `mart`, jadi jalankan ETL (langkah 4)
+   minimal sekali. Lima halaman: Ringkasan Eksekutif, Permintaan & Stasiun, Cuaca & Kalender, Rute & Pendapatan,
+   Kualitas Data. Perubahan kode di `dashboard/` langsung terbaca (klik **Rerun** di pojok kanan atas).
 
 ### Perintah lain
 
@@ -65,6 +70,12 @@ docker compose exec -e PGUSER=hr_admin -e PGPASSWORD=<POSTGRES_PASSWORD> airflow
 # Uji hak akses: dashboard hanya boleh membaca schema mart
 docker compose exec postgres psql -U hr_dashboard -d hudsonride_dw -c "SELECT * FROM mart.kpi_monthly LIMIT 3;"
 docker compose exec postgres psql -U hr_dashboard -d hudsonride_dw -c "SELECT count(*) FROM dw.fact_trip;"   # ditolak
+
+# Bangun ulang data mart saja (mis. setelah 05_datamart.sql berubah), tanpa menjalankan ETL penuh
+docker compose exec airflow-scheduler psql -d hudsonride_dw -f /opt/airflow/project/sql/05_datamart.sql
+
+# Log dashboard bila halaman error
+docker compose logs -f dashboard
 
 # Hentikan stack (data tetap tersimpan di volume)
 docker compose down
@@ -81,7 +92,7 @@ Hasil pipeline tersimpan di `data/pipeline/`: `raw/` (salinan sumber + manifest)
 |---|---|---|
 | `hudsonride_weather_daily` | Harian 03.00 | Periksa file cuaca NOAA, perbarui raw zone (E2) |
 | `hudsonride_holiday_yearly` | 2 Januari 01.30 | Periksa kalender hari libur, perbarui raw zone (E3) |
-| `hudsonride_etl` | Tanggal 8 setiap bulan, 02.00 | ETL penuh: extract → transform → load → DQ → data mart → backup |
+| `hudsonride_etl` | Tanggal 8 setiap bulan, 02.00 | ETL penuh: extract → transform → load → DQ → data mart → backup → publikasi mart ke cloud |
 
 Semua task memakai pool `hudsonride` (1 slot) sehingga ketiga DAG tidak berjalan bersamaan. Setiap task
 di-retry 3 kali; bila tetap gagal, run ditandai FAILED di `audit.etl_run` dan **email notifikasi** dikirim
@@ -110,6 +121,35 @@ docker compose exec airflow-scheduler python -c "from hudsonride_common import s
 | `hr_etl` | Airflow / pipeline | Pemilik schema `stg`, `dw`, `audit`, `mart` di `hudsonride_dw`; tanpa superuser, CREATEDB, CREATEROLE |
 | `hr_analyst` | Data Analyst, Data Steward | SELECT pada `dw`, `audit`, `mart` |
 | `hr_dashboard` | Aplikasi dashboard | SELECT hanya pada schema `mart` |
+
+Di database cloud (Neon) hanya ada schema `mart`. Dashboard online memakai role `hr_dashboard` milik Neon yang
+juga hanya mendapat SELECT pada `mart`; penulisan dilakukan oleh pemilik database lewat `python -m etl publish-cloud`.
+
+## Dashboard online (Streamlit Community Cloud + Neon)
+
+DWH, Airflow, dan backup tetap di server lokal. Yang dikirim ke cloud hanya schema `mart` (agregat, sekitar
+110 MB), disalin menjadi tabel dengan nama dan kolom yang sama sehingga kode dashboard tidak berubah.
+
+```
+DWH lokal (Docker) ── publish_cloud ──► Neon PostgreSQL (schema mart) ◄── Streamlit Community Cloud (dashboard/app.py)
+```
+
+1. **Neon.** Daftar di https://neon.com (login GitHub), buat project region *AWS US East* (dekat server
+   Streamlit). Di menu **Roles** buat role `hr_dashboard` dan simpan password-nya. Di tombol **Connect**
+   salin connection string role pemilik (`neondb_owner`) dengan **Connection pooling dimatikan** ke `.env`
+   sebagai `CLOUD_DATABASE_URL`.
+2. **Publikasi mart pertama kali.** `docker compose up -d` (agar variabel baru terbaca), lalu
+   `docker compose exec airflow-scheduler python -m etl publish-cloud`. Berikutnya tahap ini berjalan
+   otomatis sebagai task terakhir DAG `hudsonride_etl`.
+3. **Streamlit Community Cloud.** Login https://share.streamlit.io dengan GitHub → *Create app* → pilih
+   repository ini, branch `main`, main file `dashboard/app.py`, URL misalnya `hudsonride`. Di *Advanced
+   settings* pilih Python 3.12 dan isi **Secrets** sesuai `dashboard/.streamlit/secrets.toml.example`
+   (role `hr_dashboard`, `sslmode = "require"`).
+4. Tema dibaca dari `.streamlit/config.toml` di root repository (Community Cloud hanya membaca file di root);
+   file ini salinan `dashboard/.streamlit/config.toml`, jadi ubah keduanya bila tema berubah.
+
+Aplikasi tidur bila 12 jam tidak dikunjungi dan Neon mematikan compute saat idle; kunjungan pertama setelah itu
+butuh beberapa detik. Buka dashboard sekali sebelum membagikan link ke responden.
 
 ## Menjalankan di Google Colab
 

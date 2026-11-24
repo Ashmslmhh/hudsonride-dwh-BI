@@ -39,6 +39,17 @@ def on_failure(prefix):
         ti = context['task_instance']
         bid = batch_id(prefix, context['logical_date'])
         error = context.get('exception')
+        if ti.task_id == 'publish_cloud':
+            # DWH sudah SUCCESS; yang gagal hanya salinan mart di cloud, jadi status run tidak diubah
+            send_alert(f'GAGAL: publikasi mart ke cloud ({bid})', [
+                f'<b>Task</b>: {ti.task_id} (tetap gagal setelah retry otomatis)',
+                f'<b>BATCH_ID</b>: {bid}',
+                f'<b>Error</b>: {str(error)[:1500]}',
+                f'<b>Log</b>: <a href="{ti.log_url}">{ti.log_url}</a>',
+                'DWH lokal sudah termuat dengan benar; dashboard online masih menampilkan data publikasi sebelumnya.',
+                'Ulangi manual: docker compose exec airflow-scheduler python -m etl publish-cloud',
+            ])
+            return
         try:
             from etl import pipeline as p
             p.init(bid, months(context['params'].get('run_months')))

@@ -1,5 +1,6 @@
 # kredensial
 .env
+secrets.toml
 
 # data sumber dan hasil pipeline (besar; sumber dicantumkan di data/README.md)
 data/*

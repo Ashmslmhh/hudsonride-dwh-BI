@@ -1,6 +1,6 @@
 """DAG Airflow: pipeline ETL bulanan HudsonRide Bike Share.
 
-prepare -> extract -> transform -> load_dw -> dq_checks -> build_mart -> backup_dw -> finish
+prepare -> extract -> transform -> load_dw -> dq_checks -> build_mart -> backup_dw -> finish -> publish_cloud
 
 - Jadwal: bulanan tanggal 8 pukul 02.00 America/New_York (data perjalanan bulan sebelumnya
   dirilis pada minggu pertama). Cuaca dan hari libur diperbarui oleh DAG terpisah
@@ -8,6 +8,8 @@ prepare -> extract -> transform -> load_dw -> dq_checks -> build_mart -> backup_
 - Retry otomatis 3 kali per task; bila tetap gagal, run ditandai FAILED di audit.etl_run
   dan email notifikasi dikirim ke HR_ALERT_EMAIL.
 - Parameter `run_months` (Trigger DAG w/ config): kosong = full load, "2024-12" = incremental.
+- publish_cloud menyalin schema mart ke PostgreSQL cloud (Neon) untuk dashboard di Streamlit
+  Community Cloud; dilewati bila CLOUD_DATABASE_URL kosong. DWH dan backup tetap lokal.
 - Semua task memakai BATCH_ID yang sama (dari logical date run), sehingga log, audit, file
   rejected, dan backup satu run dapat ditelusuri.
 """
@@ -25,6 +27,9 @@ RUN_MONTHS = "{{ params.run_months }}"
 def _run_stage(stage, batch_id, run_months):
     from etl import pipeline as p          # impor di dalam task agar parsing DAG tetap ringan
     p.init(batch_id, months(run_months))
+    if stage == 'publish':
+        from etl import publish
+        return bool(publish.publish())
     result = getattr(p, stage)()
     if stage == 'finish' and result != 'SUCCESS':
         st = p.state()
@@ -59,8 +64,10 @@ with DAG(
         ('mart', 'M1: 05_datamart.sql, materialized view per stakeholder'),
         ('backup', 'B1: pg_dump -Fc, retensi 7 file'),
         ('finish', 'Tandai run SUCCESS di audit.etl_run; email bila ada peringatan DQ'),
+        ('publish', 'P1: salin schema mart ke PostgreSQL cloud untuk dashboard online (dilewati bila CLOUD_DATABASE_URL kosong)'),
     ]
-    task_ids = {'load': 'load_dw', 'dq': 'dq_checks', 'mart': 'build_mart', 'backup': 'backup_dw'}
+    task_ids = {'load': 'load_dw', 'dq': 'dq_checks', 'mart': 'build_mart', 'backup': 'backup_dw',
+                'publish': 'publish_cloud'}
     previous = None
     for stage, doc in stages:
         task = PythonOperator(
