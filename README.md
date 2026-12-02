@@ -148,6 +148,15 @@ DWH lokal (Docker) ── publish_cloud ──► Neon PostgreSQL (schema mart) 
 4. Tema dibaca dari `.streamlit/config.toml` di root repository (Community Cloud hanya membaca file di root);
    file ini salinan `dashboard/.streamlit/config.toml`, jadi ubah keduanya bila tema berubah.
 
+### Dashboard versi 2
+
+`dashboard/` adalah versi 1 yang dibekukan (dipakai untuk Heuristic Evaluation dan SUS v1). Perbaikan dari hasil
+evaluasi ada di `dashboard_v2/` (daftar lengkap di `dashboard_v2/CHANGELOG_v2.md`).
+
+- Lokal: `docker compose up -d --build dashboard-v2` → http://localhost:8502 (v1 tetap di :8501).
+- Online: di share.streamlit.io buat app kedua dari repository dan branch yang sama, main file
+  `dashboard_v2/app.py`, Python 3.12, isi Secrets yang sama dengan app v1. Kedua app membaca Neon yang sama.
+
 Aplikasi tidur bila 12 jam tidak dikunjungi dan Neon mematikan compute saat idle; kunjungan pertama setelah itu
 butuh beberapa detik. Buka dashboard sekali sebelum membagikan link ke responden.
 
