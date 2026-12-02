@@ -55,7 +55,7 @@ def render():
                                 'diterima.'))
         fig = px.line(rm, x='Bulan', y='revenue', color='Pengguna', markers=True, line_shape='spline',
                       labels={'revenue': 'Estimasi pendapatan ($)', 'Bulan': ''}, color_discrete_map=ui.USER_COLORS)
-        fig.update_traces(hovertemplate='%{fullData.name}: <b>$%{y:,.0f}</b><extra></extra>', line_width=3,
+        fig.update_traces(hovertemplate='<b>%{fullData.name} · %{x}</b><br>Estimasi pendapatan $%{y:,.0f}<extra></extra>', line_width=3,
                           marker=dict(size=8, line=dict(width=2, color='#ffffff')))
         ui.chart(fig)
     with right, ui.card('rvbar'):

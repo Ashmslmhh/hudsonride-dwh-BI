@@ -187,7 +187,6 @@ CSS = """
   .kface, [class*="st-key-card_"], .hero, .peach { box-shadow: none !important; }
   [class*="st-key-card_"], .kgrid, .hero, .peach, [data-testid="stHorizontalBlock"] { break-inside: avoid; page-break-inside: avoid; }
   .kcard { animation: none !important; }
-  .page-head .fresh { border: 1px solid #cfe2df; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -202,7 +201,9 @@ CSS = """
 [data-testid="stMainMenuList"] > :not([data-testid="stMainMenuItem-print"]) { display: none !important; }
 
 /* ---------- tooltip grafik kustom (kartu putih membulat yang mengikuti kursor) ---------- */
-.hr-chart .hoverlayer .hovertext, .hr-chart .hoverlayer .legend { opacity: 0 !important; }
+/* kotak gabungan Plotly (.legend, grafik garis) selalu tampil; tooltip satuan diganti kartu kustom */
+.hr-chart:not(.hr-unified) .hoverlayer .hovertext, .hr-chart:not(.hr-unified) .hoverlayer .axistext { opacity: 0 !important; }
+.hr-unified .hoverlayer .legend rect.bg { rx: 12px; ry: 12px; filter: drop-shadow(0 10px 18px rgba(31,45,46,.16)); }
 .hr-tt { position: fixed; left: 0; top: 0; z-index: 1000050; pointer-events: none; min-width: 150px; max-width: 280px;
          background: #ffffff; color: #1f2d2e; border: 1px solid #d7e6e3; border-radius: 14px; padding: 10px 13px;
          font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; font-size: .8rem; line-height: 1.5;
@@ -215,6 +216,15 @@ CSS = """
 .hr-tt .hd i { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
 .hr-tt .hd .nm { margin-left: auto; padding-left: 10px; color: #4a5f61; font-size: .74rem; font-weight: 600; }
 .hr-tt div > div, .hr-tt .it > div:not(.hd) { color: #33484a; }
+/* kotak penanda titik/sel yang sedang dibaca */
+.js-plotly-plot .hr-band { position: absolute !important; left: 0; top: 0; pointer-events: none; z-index: 2;
+           border-radius: 10px !important; background: rgba(47,111,115,.10) !important;
+           border: 1.5px solid rgba(47,111,115,.55) !important; box-sizing: border-box; opacity: 0;
+           transition: transform .22s cubic-bezier(.22,1,.36,1), width .22s cubic-bezier(.22,1,.36,1),
+                       height .22s cubic-bezier(.22,1,.36,1), opacity .25s var(--out); }
+.js-plotly-plot .hr-band.cell { border-radius: 6px !important; background: transparent !important;
+           border: 2.5px solid #1f2d2e !important; box-shadow: 0 0 0 2px rgba(255,255,255,.95), 0 6px 14px rgba(31,45,46,.25); }
+.js-plotly-plot .hr-band.show { opacity: 1; }
 /* batang/garis lain meredup saat satu disorot */
 .hr-chart .point, .hr-chart .trace.scatter { transition: opacity .35s var(--out); }
 .hr-chart .point.hr-dim, .hr-chart .trace.scatter.hr-dim { opacity: .28 !important; }
@@ -233,15 +243,17 @@ button[data-variant="pills"][aria-pressed="false"] p { color: #64777a; }
 /* ---------- judul halaman ---------- */
 .page-head h1 { font-size: 1.9rem; font-weight: 800; color: var(--ink); margin: 0; padding: 0; letter-spacing: -.02em; }
 .page-head p { color: var(--muted); margin: 4px 0 0 0; font-size: .95rem; }
-.fresh { display: inline-flex; align-items: center; gap: 6px; background: #eaf3f2; color: var(--teal); border-radius: 999px;
-         padding: 5px 12px; font-size: .78rem; font-weight: 700; white-space: nowrap; margin-top: 8px; }
-.fresh .ms { font-size: 16px; }
+.fresh { display: inline-flex; align-items: center; gap: 4px; background: #eaf3f2; border: 1px solid #cfe2df;
+         border-radius: 999px; padding: 4px 11px 4px 7px; font-size: .78rem; color: var(--ink); white-space: nowrap;
+         margin: 12px 0 0 0; }
+.fresh .ms { font-size: 15px; color: var(--teal); }
+.fresh b { color: var(--teal); font-weight: 700; }
 .st-key-filterbar { align-items: flex-end; }
 .st-key-filterbar button { box-shadow: 0 6px 16px rgba(47,111,115,.18); transition: transform .4s var(--out), box-shadow .4s var(--out); }
 .st-key-filterbar button:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(47,111,115,.25); }
 
 /* ---------- chip filter aktif ---------- */
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px 0; animation: hr-rise .63s var(--out) both; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px 0; animation: hr-rise .63s var(--out) both; }
 .chip { display: inline-flex; align-items: center; gap: 4px; background: #eaf3f2; border: 1px solid #cfe2df; border-radius: 999px;
         padding: 4px 11px 4px 7px; font-size: .78rem; color: var(--ink); }
 .chip .ms { font-size: 15px; color: var(--teal); }
@@ -569,7 +581,35 @@ PRINT_JS = """<script>
       lineTraces.forEach(function (tr, k) { tr.classList.toggle('hr-dim', !hovered['c' + scat[k]]); });
     }
   }
-  function undim(gd) { gd.querySelectorAll('.hr-dim, .hr-on').forEach(function (el) { el.classList.remove('hr-dim', 'hr-on'); }); }
+  // kotak penanda (segi empat) yang melompat ke titik/sel yang dibaca: kolom vertikal untuk grafik garis/titik,
+  // kotak sel untuk heatmap. Diagram batang tidak memakainya (batangnya sendiri sudah disorot).
+  function band(gd, pts) {
+    var p = pts && pts[0];
+    if (!p || !p.bbox || !p.fullData || p.fullData.type !== 'heatmap') { hideBand(gd); return; }
+    var host = gd.querySelector('.svg-container');
+    if (!host) return;
+    if (!gd.__band || !gd.__band.isConnected) {
+      gd.__band = document.createElement('div'); gd.__band.className = 'hr-band'; host.appendChild(gd.__band);
+    }
+    var el = gd.__band, size = gd._fullLayout._size, left, top, w, h;
+    if (p.fullData.type === 'heatmap') {
+      left = p.bbox.x0; top = p.bbox.y0; w = p.bbox.x1 - p.bbox.x0; h = p.bbox.y1 - p.bbox.y0;
+      el.classList.add('cell');
+    } else {
+      var cx = (p.bbox.x0 + p.bbox.x1) / 2, gap = Infinity;
+      var xs = (gd.calcdata[p.curveNumber] || []).map(function (c) { return p.xaxis.c2p(c.x); })
+               .filter(function (v) { return isFinite(v); }).sort(function (a, b) { return a - b; });
+      for (var i = 1; i < xs.length; i++) { var d = xs[i] - xs[i - 1]; if (d > .5 && d < gap) gap = d; }
+      w = isFinite(gap) ? Math.max(14, Math.min(gap * .9, 90)) : 28;
+      left = cx - w / 2; top = size.t; h = size.h;
+      el.classList.remove('cell');
+    }
+    el.style.width = w + 'px'; el.style.height = h + 'px';
+    el.style.transform = 'translate3d(' + left + 'px,' + top + 'px,0)';
+    el.classList.add('show');
+  }
+  function hideBand(gd) { if (gd.__band) gd.__band.classList.remove('show'); }
+  function undim(gd) { hideBand(gd); gd.querySelectorAll('.hr-dim, .hr-on').forEach(function (el) { el.classList.remove('hr-dim', 'hr-on'); }); }
 
   function attach(gd) {
     if (gd.__hr || typeof gd.on !== 'function') return;
@@ -577,6 +617,9 @@ PRINT_JS = """<script>
     gd.classList.add('hr-chart');
     gd.on('plotly_hover', function (ev) {
       clearTimeout(hideTimer);
+      var unified = ((gd._fullLayout || {}).hovermode || '').indexOf('unified') >= 0;
+      gd.classList.toggle('hr-unified', unified);
+      if (unified) { tip.classList.remove('show'); return; }   // grafik garis memakai kotak gabungan + garis titik-titik
       requestAnimationFrame(function () {
         var items = lines(gd, ev.points);
         if (!items.length) return;
@@ -584,6 +627,7 @@ PRINT_JS = """<script>
         tip.classList.add('show');
         if (ev.event) place(ev.event);
         dim(gd, ev.points || []);
+        band(gd, ev.points || []);
       });
     });
     gd.on('plotly_unhover', function () {
@@ -692,7 +736,7 @@ def card_top(title, info=None, sub=None, hint=None):
 def header(title, question):
     """Judul halaman (kiri). Tombol Filter dirender oleh filters.panel() di kolom kanan."""
     fresh = st.session_state.get('fresh_label')
-    badge = (f'<span class="fresh"><span class="ms">update</span>Data diperbarui {esc(fresh)}</span>' if fresh else '')
+    badge = (f'<span class="fresh"><span class="ms">update</span>Data diperbarui <b>{esc(fresh)}</b></span>' if fresh else '')
     st.markdown(f'<div class="page-head"><h1>{esc(title)}</h1><p>{esc(question)}</p>{badge}</div>',
                 unsafe_allow_html=True)
 
@@ -834,6 +878,9 @@ PLOT_CONFIG = {'displaylogo': False, 'scrollZoom': False, 'displayModeBar': Fals
 
 
 def style(fig, height=340, legend=True, hover='closest'):
+    types = {getattr(t, 'type', None) for t in getattr(fig, 'data', ())}
+    # garis/titik: tooltip satu per titik + garis bantu titik-titik vertikal & horizontal yang membentuk tanda +
+    crosshair = hover == 'closest' and bool(types) and not types & {'bar', 'heatmap'}
     fig.update_layout(
         template='plotly_white', height=height, separators=',.',
         paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)',
@@ -848,7 +895,7 @@ def style(fig, height=340, legend=True, hover='closest'):
                     itemclick='toggle', itemdoubleclick='toggleothers', font=dict(size=12, color=INK)),
         barcornerradius=6,
         transition=dict(duration=650, easing='cubic-in-out'),
-        hovermode=hover,
+        hovermode=hover, hoverdistance=40, spikedistance=40,
         modebar=dict(bgcolor='rgba(255,255,255,0.96)', color='#64777a', activecolor=TEAL_DARK),
         dragmode=False,
     )
@@ -857,6 +904,12 @@ def style(fig, height=340, legend=True, hover='closest'):
                 showspikes=False)
     fig.update_xaxes(**axis)
     fig.update_yaxes(**axis)
+    if crosshair:
+        # garis bantu tipis & samar melintang di titik yang disorot (vertikal + horizontal = tanda +)
+        spike = dict(showspikes=True, spikemode='across', spikesnap='data', spikedash='dot', spikethickness=1,
+                     spikecolor='rgba(31,45,46,0.45)')
+        fig.update_xaxes(**spike)
+        fig.update_yaxes(**spike)
     _widen_bars(fig)
     _wrap_category_ticks(fig)
     return fig

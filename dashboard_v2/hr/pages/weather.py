@@ -139,8 +139,9 @@ def render():
                       category_orders={'Cuaca': ui.WEATHER_ORDER},
                       color_discrete_map=ui.WEATHER_COLORS)
         fig.update_traces(line_width=3, marker=dict(size=7, line=dict(width=1.5, color='#ffffff')),
-                          hovertemplate='<b>%{fullData.name}</b>, sekitar %{x:.0f} °C<br>%{y:,.1f} perjalanan per jam'
+                          hovertemplate='<b>%{fullData.name}, sekitar %{x:.0f} °C</b><br>%{y:,.1f} perjalanan per jam'
                                         '<br>%{customdata[0]:,} jam pengamatan<extra></extra>')
+        fig.update_xaxes(ticksuffix=' °C', title='Suhu', hoverformat='.0f')
         ui.chart(fig)
 
     left, right = st.columns(2, gap='medium')
@@ -197,6 +198,7 @@ def render():
                              range=[min(lo, 0) - 30, max(hi, 0) + 32])
             y0 = int(hd['tgl'].dt.year.min())
             months = pd.date_range(f'{y0}-01-01', periods=12, freq='MS')
+            fig.update_xaxes(hoverformat='%d/%m/%Y')
             fig.update_xaxes(title='', tickvals=months, ticktext=ui.BLN, tickangle=0,
                              range=[pd.Timestamp(f'{y0}-01-01') - pd.Timedelta(days=24),
                                     pd.Timestamp(f'{y0}-12-31') + pd.Timedelta(days=24)])
