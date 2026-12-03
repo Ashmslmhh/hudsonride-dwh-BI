@@ -1,4 +1,6 @@
 """Halaman Permintaan & Stasiun (Operations, Planning)."""
+import dataclasses
+
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
@@ -9,7 +11,10 @@ from hr import queries as Q
 from hr import ui
 from hr.db import run
 
-APPLIES = {'periode', 'user', 'day'}
+# v3: filter tipe pengguna TIDAK berlaku di halaman ini. Data mart stasiun hanya memisah keberangkatan per tipe
+# pengguna, tidak memisah kedatangan, sehingga net flow (dan semua KPI turunannya) selalu untuk semua pengguna.
+# Agar seluruh halaman konsisten, heatmap juga dihitung untuk semua pengguna.
+APPLIES = {'periode', 'day'}
 
 
 def _select_station():
@@ -22,6 +27,7 @@ def _select_station():
     ids = st.session_state.get('_st_rank_ids', [])
     if rows and rows[0] < len(ids):
         st.session_state['st_station'] = ids[rows[0]]
+        st.session_state['_st_table_sid'] = ids[rows[0]]
 
 
 def render():
@@ -45,7 +51,9 @@ def render():
     if not cities:
         ui.empty('Pilih minimal satu kota lewat tombol Filter.')
         return
-    f = st.session_state['flt']
+    f = dataclasses.replace(st.session_state['flt'], users=tuple(Q.USERS))   # semua pengguna (lihat APPLIES)
+    st.caption('Halaman ini selalu menghitung **semua pengguna** (member dan casual), karena kedatangan sepeda di '
+               'setiap stasiun tidak tercatat per tipe pengguna sehingga net flow tidak bisa dipisah.')
 
     flow = run(Q.station_flow(f, cities))
     if flow.empty:
@@ -115,7 +123,12 @@ def render():
                                        'periode).',
                                        '<b>Plus</b> = sepeda menumpuk di stasiun itu.',
                                        'Warna angka: <b>merah</b> = defisit, <b>hijau</b> = surplus.'],
-                                      '<b>Klik satu baris</b> untuk melihat polanya per jam di kartu Detail stasiun.'), hint='Klik baris untuk detail')
+                                      ['Kotak kecil di kiri setiap baris adalah <b>tombol pilih</b>. Centang satu '
+                                       'stasiun, lalu pola per jamnya tampil di kartu <b>Detail stasiun</b> tepat di '
+                                       'bawah tabel.',
+                                       'Klik judul kolom untuk mengurutkan tabel; kolom <b>No</b> tetap menunjukkan '
+                                       'peringkat aslinya.']),
+                           hint='Centang kotak di kiri nama stasiun untuk melihat detailnya')
         with ctrl:
             view = st.segmented_control('Tampilkan', ['Defisit terbesar', 'Surplus terbesar'], key='st_view',
                                         default='Defisit terbesar', label_visibility='collapsed') or 'Defisit terbesar'
@@ -131,8 +144,17 @@ def render():
                                'Net flow': lambda v: f'{v:+,.0f}'.replace(',', '.').replace('-', '−')})
                .map(lambda v: f'color: {ui.DOWN if v < 0 else ui.UP if v > 0 else "#4a5f61"}; font-weight: 700',
                     subset=['Net flow']))
+        # lebar kolom: No, ID, Kota, dan angka dibuat ringkas; kolom Stasiun diberi lebar tetap 380px karena lebar
+        # otomatis Streamlit dibatasi sehingga nama terpanjang ("Hoboken Terminal - River St & Hudson Pl") terpotong
         st.dataframe(sty, hide_index=True, width='stretch', key='st_rank_tbl', on_select=_select_station,
-                     selection_mode='single-row')
+                     selection_mode='single-row',
+                     column_config={'No': st.column_config.NumberColumn('No', width=48),
+                                    'ID': st.column_config.TextColumn('ID', width=76),
+                                    'Stasiun': st.column_config.TextColumn('Stasiun', width=380),
+                                    'Kota': st.column_config.TextColumn('Kota', width=110),
+                                    'Keberangkatan': st.column_config.NumberColumn('Keberangkatan', width=118),
+                                    'Kedatangan': st.column_config.NumberColumn('Kedatangan', width=108),
+                                    'Net flow': st.column_config.NumberColumn('Net flow', width=92)})
         out = flow[['station_id', 'station_name', 'city', 'departures', 'arrivals', 'net_flow']].sort_values('net_flow')
         out = out.rename(columns={'station_id': 'ID', 'station_name': 'Stasiun', 'city': 'Kota',
                                   'departures': 'Keberangkatan', 'arrivals': 'Kedatangan', 'net_flow': 'Net flow'})
@@ -147,13 +169,20 @@ def render():
         label = dict(zip(names['station_id'], names['station_name'] + ' (' + names['city'] + ')'))
         ui.keep('st_station', options, worst['station_id'])
         sid = st.session_state['st_station']
-        ctrl = ui.card_top(f'Detail stasiun: {label[sid]}',
+        if st.session_state.get('_st_table_sid') == sid:
+            src = 'Dipilih dari tabel peringkat di atas'
+        elif sid == worst['station_id']:
+            src = 'Awalnya menampilkan stasiun dengan defisit terbesar; pilih stasiun lain di tabel atau di kanan'
+        else:
+            src = 'Dipilih dari daftar di kanan'
+        ctrl = ui.card_top(f'Detail stasiun: {label[sid]}', sub=src, info=
                            ui.explain('Banyaknya sepeda yang diambil (oranye) dan dikembalikan (teal) di stasiun ini pada setiap jam.',
                                       'Jika batang oranye lebih tinggi dari teal pada jam tertentu, pada jam itu '
                                       'stasiun cenderung kehabisan sepeda. Ganti stasiun lewat pilihan di sebelah kanan.'))
         with ctrl:
             st.selectbox('Pilih stasiun', options, format_func=label.get, key='st_station',
-                         label_visibility='collapsed', width=300)
+                         label_visibility='collapsed', width=300,
+                         on_change=lambda: st.session_state.pop('_st_table_sid', None))
         prof = run(Q.station_profile(f, sid))
         fig = go.Figure()
         fig.add_bar(x=prof['hour'], y=prof['departures'], name='Keberangkatan', marker_color=ui.NEG,

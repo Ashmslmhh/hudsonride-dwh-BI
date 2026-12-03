@@ -305,7 +305,7 @@ button[data-variant="pills"][aria-pressed="false"] p { color: #64777a; }
 /* ---------- kartu KPI: tinggi sama, hover terangkat, klik untuk membalik ---------- */
 .kgrid { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 14px; margin: 4px 0 16px 0; }
 @media (max-width: 1100px) { .kgrid { grid-template-columns: repeat(min(var(--n), 3), minmax(0, 1fr)); } }
-@media (max-width: 1100px) { .kgrid[style*="--n:4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .kgrid[style*="--n:4;"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .kgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .kcard { position: relative; display: block; perspective: 1100px; cursor: pointer; margin: 0;
          animation: hr-rise .77s var(--out) both; animation-delay: calc(var(--i) * 70ms); }
@@ -361,7 +361,9 @@ button[data-variant="pills"][aria-pressed="false"] p { color: #64777a; }
 .hero:hover { box-shadow: 0 18px 40px rgba(47,111,115,.28); transform: translateY(-3px); }
 .hero-clip { position: absolute; inset: 0; border-radius: 24px; overflow: hidden; pointer-events: none; }
 .hero-text { position: relative; z-index: 2; flex: 1 1 auto; display: flex; flex-direction: column;
-             max-width: calc(100% - min(34cqw, 290px) - 8px); }   /* teks tidak pernah masuk ke area sepeda */
+             max-width: calc(100% - min(34cqw, 290px) - 8px); }
+/* sepeda (40cqw, maks. 340px) sedikit lebih lebar dari ruang yang disisihkan teks (34cqw); aman karena angka dan
+   baris rata-rata selalu lebih pendek dari kotak teks: jarak ke sepeda diukur ≥ 55px pada lebar 1366–1920px */
 .hero-period { font-size: .82rem; font-weight: 600; opacity: .9; margin-top: 3px; }
 .hero-label { display: flex; align-items: center; gap: 8px; font-size: .95rem; font-weight: 700; }
 .hero-value { font-size: clamp(2.5rem, 4.6vw, 3.6rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; margin: 8px 0 18px 0; }
@@ -374,7 +376,7 @@ button[data-variant="pills"][aria-pressed="false"] p { color: #64777a; }
 .hs b { font-size: 1.2rem; font-weight: 800; }
 .hero .tip { background: rgba(255,255,255,.22); color: #ffffff; }
 .hero .tip:hover, .hero .tip:focus { background: #ffffff; color: var(--teal); }
-.hero-clip img { position: absolute; right: 12px; bottom: 10px; width: min(34cqw, 290px); max-width: none;
+.hero-clip img { position: absolute; right: 12px; bottom: 10px; width: min(40cqw, 340px); max-width: none;
         transition: transform 1.12s var(--out); }
 .hero:hover .hero-clip img { transform: translateX(-14px) rotate(-1.5deg); }
 
@@ -525,6 +527,112 @@ button[data-variant="pills"][aria-pressed="false"] p { color: #64777a; }
     background: #84b0a9; }
 .pp-credit { margin-top: 10px; padding-top: 8px; border-top: 1px solid #e4ecea; font-size: .72rem; color: var(--muted); line-height: 1.45; }
 .pp-credit a { color: var(--teal) !important; font-weight: 700; }
+/* ===================================================================================================
+   v3 · lapisan visual: latar bergradasi lembut, kartu KPI "glass", kartu grafik solid berbayang,
+   judul kartu lebih besar, dan kontras lebih tinggi untuk elemen penting.
+   Prinsip: glass untuk angka kunci (sedikit teks, tebal); isi padat (grafik/tabel) tetap di kartu solid putih.
+   =================================================================================================== */
+:root { --ink: #132526; --muted: #3c5153; --teal: #2a676b; --teal-deep: #1f5155; --line: #d3e2df;
+        --shadow-card: 0 14px 34px rgba(19,37,38,.10), 0 3px 8px rgba(19,37,38,.06);
+        --shadow-lift: 0 22px 46px rgba(19,37,38,.16), 0 4px 10px rgba(19,37,38,.08); }
+
+/* latar halaman: gradasi teal–peach yang tenang, menjadi "kaca" di balik kartu KPI */
+[data-testid="stMain"] {
+    background:
+      radial-gradient(1100px 560px at 4% -8%, rgba(47,111,115,.30), transparent 62%),
+      radial-gradient(900px 560px at 102% 2%, rgba(242,194,168,.55), transparent 60%),
+      radial-gradient(900px 700px at 55% 112%, rgba(132,176,169,.22), transparent 60%),
+      linear-gradient(180deg, #edf4f3 0%, #f4f7f6 100%);
+    background-attachment: fixed; }
+
+/* kartu grafik/tabel: solid putih + bayangan tetap (lebih tegas), sudut lebih bulat, ruang dalam lebih lega */
+[class*="st-key-card_"] { background: #ffffff !important; border: 1px solid #d6e4e1 !important; border-radius: 20px !important;
+    box-shadow: var(--shadow-card); padding: 1.15rem 1.3rem 1.05rem 1.3rem !important; }
+[class*="st-key-card_"]::after { box-shadow: var(--shadow-lift); border-radius: 20px; }
+[class*="st-key-card_"]:hover { border-color: #b9d1cd !important; }
+
+/* judul kartu lebih besar dan tegas; anak judul tetap terbaca */
+.chead { min-height: 56px; }
+.chead h4 { font-size: 1.2rem; font-weight: 800; letter-spacing: -.012em; color: var(--ink); line-height: 1.3; }
+.chead small { font-size: .84rem; color: var(--muted); margin-top: 4px; }
+/* jarak judul → anak judul → petunjuk "Klik …" lebih lega (tidak menempel) */
+.chead .hint { margin-top: 9px; padding: 4px 11px 4px 7px; }
+.chead h4 + .hint { margin-top: 7px; }
+.page-head h1 { font-size: 2.05rem; color: var(--ink); }
+.page-head p { color: var(--muted); }
+
+/* ---------- kartu KPI "glass" ---------- */
+.kgrid { gap: 16px; }
+.kface { border-radius: 20px; padding: 17px 18px 15px 18px; gap: 7px; min-height: 152px; }
+.kfront { background: linear-gradient(140deg, rgba(255,255,255,.74) 0%, rgba(255,255,255,.42) 100%);
+          border: 1px solid rgba(255,255,255,.95);
+          box-shadow: 0 12px 30px rgba(19,37,38,.11), 0 2px 6px rgba(19,37,38,.06), inset 0 1px 0 rgba(255,255,255,.95);
+          -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+.kfront::after { border-radius: 20px; box-shadow: var(--shadow-lift); }
+.kcard:hover .kface.kfront { border-color: #ffffff; }
+.kback { border-radius: 20px; background: linear-gradient(150deg, #2a676b 0%, #1f5155 100%); border-color: #1f5155;
+         box-shadow: 0 12px 30px rgba(19,37,38,.18); }
+.kico { width: 36px; height: 36px; border-radius: 12px; background: var(--teal); color: #ffffff;
+        box-shadow: 0 6px 14px rgba(42,103,107,.28); }
+.kcard.warm .kico { background: #c45a2c; color: #ffffff; box-shadow: 0 6px 14px rgba(196,90,44,.28); }
+.klabel { font-size: .9rem; font-weight: 800; color: var(--ink); letter-spacing: -.005em; }
+.kval { font-size: 2.1rem; font-weight: 800; color: var(--ink); letter-spacing: -.025em; }
+.ksub { font-size: .8rem; color: var(--muted); }
+.kdelta { font-size: .78rem; padding: 3px 10px 3px 6px; }
+.kdelta.up { background: #d2eedf; color: #0e6a3f; } .kdelta.down { background: #f8d8d3; color: #a52b1f; }
+.kflip { color: var(--teal-deep); font-weight: 800; }
+
+/* kartu utama dan kartu Porsi member: bayangan tetap */
+.hero { box-shadow: 0 16px 38px rgba(31,81,85,.26), 0 3px 8px rgba(31,81,85,.10); }
+.peach { box-shadow: 0 14px 34px rgba(178,79,28,.14), 0 3px 8px rgba(178,79,28,.06); }
+
+/* elemen penting lebih kontras: pilihan aktif terisi teal, ikon (?) dan petunjuk lebih pekat */
+button[data-variant="segmented_control"][aria-checked="true"], button[data-variant="pills"][aria-pressed="true"] {
+    background: var(--teal) !important; border-color: var(--teal) !important; color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(42,103,107,.25); }
+button[data-variant="segmented_control"][aria-checked="true"] p, button[data-variant="pills"][aria-pressed="true"] p,
+button[data-variant="segmented_control"][aria-checked="true"] p::before, button[data-variant="pills"][aria-pressed="true"] p::before {
+    color: #ffffff !important; }
+button[data-variant="pills"][aria-pressed="false"] p, button[data-variant="segmented_control"][aria-checked="false"] p { color: #3c5153; }
+.tip { background: #d9ebe8; color: var(--teal-deep); }
+.hint { background: #e0efec; color: var(--teal-deep); }
+.chip { background: rgba(255,255,255,.75); border-color: #c4dad6; color: var(--ink); }
+.chip b, .chip .ms { color: var(--teal-deep); }
+.fresh { background: rgba(255,255,255,.75); border-color: #c4dad6; }
+
+/* isi kartu mengisi ruang kosong: angka membesar mengikuti lebar kartu (tidak pernah melewati tepi),
+   blok angka + keterangan berada di tengah antara judul dan "Klik untuk penjelasan".
+   0,8 em per karakter = lebar angka Plus Jakarta Sans ExtraBold (diukur dari tampilan asli), sehingga tidak meluber */
+.kface { container-type: inline-size; }
+.kmid { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; padding: 4px 0; }
+.kfront .kval { font-size: clamp(1.3rem, calc(100cqw / (var(--len, 6) * .8)), 2.75rem); white-space: nowrap; overflow-wrap: normal; }
+.kfront .ksub { font-size: .86rem; line-height: 1.4; }
+.kfront .kflip { margin-top: 4px; }
+
+/* kartu utama: judul lebih besar, angka total sebesar mungkin tanpa masuk ke area ilustrasi sepeda.
+   Pembagi 7,4 = lebar 9 karakter angka (mis. 1.041.566) dalam Plus Jakarta Sans ExtraBold ≈ 7,1 em, ditambah ruang aman */
+.hero-label { font-size: 1.22rem; font-weight: 800; letter-spacing: -.01em; }
+.hero-period { font-size: .92rem; margin-top: 4px; }
+.hero-value { font-size: clamp(2.8rem, calc((100cqw - min(34cqw, 290px) - 8px) / 7.4), 110px); line-height: .95; margin: 10px 0 14px 0; }
+/* tiga blok isi: judul di atas, angka 25px di bawah judul, rata-rata/pendapatan menempel di bawah kartu.
+   Pada kartu selebar ±750px jaraknya: atas 26, judul→angka 16, angka→rata-rata ±38, bawah 28 (diukur di Streamlit) */
+.hero-text { justify-content: flex-start; gap: 0; }
+.hero-text .hero-value { margin-top: 16px; }                    /* judul → angka: 16px, angka lebih dekat ke atas */
+.hero-text .hero-stats { margin-top: auto; padding-top: 12px; }  /* rata-rata/pendapatan di bawah, min. 12px dari angka */
+.hero-value { margin: 0; }
+.hero-stats { margin-top: 0; }
+
+/* kartu Porsi member: dua baris (member / casual) berukuran lebih besar agar mengisi ruang */
+.peach-value { font-size: clamp(2.6rem, 3.6vw, 3.3rem); }
+.peach-split { display: grid; gap: 7px; margin: 6px 0 16px 0; font-size: 1rem; color: #3b2d25; line-height: 1.3; }
+.peach-split b { font-size: 1.12rem; font-weight: 800; color: var(--ink); margin-right: 3px; }
+.peach-split i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+
+@media print {
+  [data-testid="stMain"] { background: #ffffff !important; }
+  .kfront { background: #ffffff !important; backdrop-filter: none !important; border: 1px solid #d3e2df !important; }
+  [class*="st-key-card_"] { box-shadow: none !important; }
+}
 </style>
 """
 
@@ -861,6 +969,9 @@ def kpis(items):
       delta : teks pada pil berwarna (mis. '+3,2%'); bila kosong, nilai utama yang diberi warna
     Klik kartu untuk membaliknya (satu paragraf penjelas); klik lagi untuk kembali."""
     cards = []
+    # ukuran angka seragam dalam satu baris: mengikuti angka terpanjang agar semua muat tanpa menyentuh tepi kartu
+    longest = max([len(str(it['value'])) + (1 if it.get('delta') is None and it.get('sign') not in (None, 0)
+                                            and not pd.isna(it.get('sign')) else 0) for it in items] + [4])
     for i, it in enumerate(items):
         key = it.get('info') or it['label']
         k = KPI.get(key, {})
@@ -884,12 +995,14 @@ def kpis(items):
             f'<div class="kinner">'
             f'<div class="kface kfront"><div class="ktop"><span class="kico"><span class="ms">{esc(it["icon"])}</span></span>'
             f'<span class="klabel">{esc(it["label"])}</span>{tip(esc(k.get("d", "")))}</div>'
-            f'<div class="kval {val_cls}">{val_icon}{esc(it["value"])}</div>{delta}{sub}'
+            f'<div class="kmid"><div class="kval {val_cls}">'
+            f'{val_icon}{esc(it["value"])}</div>{delta}{sub}</div>'
             f'<span class="kflip"><span class="ms">cached</span>Klik untuk penjelasan</span></div>'
             f'<div class="kface kback"><div class="ktop"><span class="klabel">{esc(it["label"])}</span></div>{back}'
             f'<span class="kflip"><span class="ms">cached</span>Klik untuk kembali</span></div>'
             f'</div></label>')
-    st.markdown(f'<div class="kgrid" style="--n:{len(items)}">{"".join(cards)}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="kgrid" style="--n:{len(items)}; --len:{longest}">{"".join(cards)}</div>',
+                unsafe_allow_html=True)
 
 
 def gauge(value, color=TEAL_DARK, track='#ffffff'):

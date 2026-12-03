@@ -41,8 +41,8 @@ def render():
     hero_html = (
         f'<div class="hero"><div class="hero-clip"><img src="{ui.svg_uri("bike.svg")}" alt=""></div>'
         f'<div class="hero-text">'
-        f'<div class="hero-label">Total perjalanan {ui.tip(info["Total perjalanan"], "left")}</div>'
-        f'<div class="hero-period">{ui.esc(st.session_state["periode_label"])}</div>'
+        f'<div class="hero-head"><div class="hero-label">Total perjalanan {ui.tip(info["Total perjalanan"], "left")}</div>'
+        f'<div class="hero-period">{ui.esc(st.session_state["periode_label"])}</div></div>'
         f'<div class="hero-value">{ui.num(k["trips"])}</div><div class="hero-stats">'
         f'<div class="hs"><span class="ms">calendar_month</span><div><small>Rata-rata per hari '
         f'{ui.tip(info["Rata-rata per hari"], "left")}</small><b>{ui.num(avg_day)}</b></div></div>'
@@ -53,14 +53,16 @@ def render():
     top3 = ''.join(f'<li>{ui.esc(r.station_name)} ({ui.esc(r.city)}): <b>{ui.num(r.net_flow)}</b></li>'
                    for r in worst.itertuples() if r.net_flow < 0)
     bubble = (f'<span class="bubble"><b>Stasiun defisit</b>: keberangkatan lebih banyak daripada kedatangan, '
-              f'sehingga sepeda perlu diantar ke sana.'
+              f'sehingga sepeda perlu diantar ke sana. Dihitung dari semua pengguna (member dan casual).'
               + (f'<br>Defisit terbesar pada periode ini:<ol>{top3}</ol>' if top3 else '<br>')
               + 'Detail per stasiun ada di menu <b>Permintaan &amp; Stasiun</b>.</span>')
     peach_html = (
         f'<div class="peach"><div class="peach-label">Porsi member {ui.tip(info["Porsi member"])}</div>'
         f'<div class="peach-row"><div class="peach-value">{ui.num(member_share, 1)}<span>%</span></div>'
         f'{ui.gauge(member_share, ui.TEAL_DARK)}</div>'
-        f'<p>{ui.num(k["member_trips"])} perjalanan member dan {ui.num(k["casual_trips"])} perjalanan casual.</p>'
+        f'<div class="peach-split">'
+        f'<div><i style="background:{ui.MEMBER}"></i><b>{ui.num(k["member_trips"])}</b> perjalanan member</div>'
+        f'<div><i style="background:{ui.CASUAL}"></i><b>{ui.num(k["casual_trips"])}</b> perjalanan casual</div></div>'
         f'<div class="pill" tabindex="0"><span class="ms">warning</span>'
         f'<div><b>{ui.num(bal["deficit"])} dari {ui.num(bal["active"])} stasiun</b> defisit pada periode ini</div>'
         f'<span class="ms go">expand_less</span>{bubble}</div></div>')

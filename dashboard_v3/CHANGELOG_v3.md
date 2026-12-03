@@ -5,7 +5,7 @@ memakai data mart dan query yang sama; yang berubah hanya tampilan dan interaksi
 ada di `CHANGELOG_v2.md`.
 
 Kode sumber: **HE2** = temuan Heuristic Evaluation versi 2 (E1–E3), **M** = masukan responden lewat tangkapan layar
-pada dashboard v2.
+pada dashboard v2, **P** = penyempurnaan desain oleh penulis (tanpa mengubah isi).
 
 | No | Temuan pada v2 | Sumber | Heuristik Nielsen | Perbaikan di v3 | Berkas |
 |---|---|---|---|---|---|
@@ -19,3 +19,7 @@ pada dashboard v2.
 | 8 | Tombol "Kembalikan semua filter" kurang kontras | HE2 (E1) | H8 | Tombol bergaris dengan aksen merah; terisi merah saat disorot | `filters.panel()`, `ui.CSS` |
 | 9 | Filter jam kurang fleksibel | HE2 (E1, E2) | H5 / H7 | Pilihan cepat rentang jam (sepanjang hari, berangkat kerja, siang, pulang kerja, malam) di samping Dari/Sampai jam; keterangan bahwa data cuaca tercatat per jam | `pages/weather.py` |
 | 10 | Nama tabel teknis (mis. mart.station_hourly, fact_trip) dan istilah sistem tampil ke pengguna | M | H2 | Sisi belakang kartu KPI dipersingkat (maks. ±20 kata) dan sumber ditulis dengan bahasa sehari-hari (mis. "Data: rekap tiap stasiun per jam"); judul, label KPI, nama pemeriksaan, dan kolom tabel di halaman Kualitas Data memakai bahasa sehari-hari (mis. "Data dibuang", "Riwayat pembaruan data") | `ui.KPI`, `pages/quality.py` |
+| 11 | Elemen penting kurang menonjol; judul kartu kecil; kartu kurang tegas terhadap latar | P | H8 | Latar halaman bergradasi lembut teal–peach; kartu KPI bergaya kaca (glass) untuk angka kunci; kartu grafik/tabel solid putih dengan bayangan tetap; judul kartu 1,2rem tebal; ikon KPI, pilihan aktif (terisi teal), ikon (?), dan petunjuk lebih kontras | `ui.CSS` (blok "v3 · lapisan visual") |
+| 12 | Ruang kosong di kartu KPI dan kartu Porsi member | M | H8 | Angka KPI membesar mengikuti lebar kartu (seragam per baris, mengikuti angka terpanjang, tidak pernah melewati tepi); angka dan keterangan diletakkan di tengah kartu; kalimat Porsi member dipecah menjadi dua baris berukuran lebih besar dengan penanda warna member/casual | `ui.kpis()`, `ui.CSS`, `pages/executive.py` |
+| 13 | Tidak jelas fungsi kotak centang di kiri tabel peringkat dan "baris mana yang diklik" | M | H2 / H10 | Petunjuk diganti menjadi "Centang kotak di kiri nama stasiun untuk melihat detailnya"; ikon (?) menjelaskan kotak centang dan pengurutan kolom; kartu Detail stasiun menyebut asal pilihan (dari tabel, dari daftar, atau stasiun defisit terbesar sebagai awal) | `pages/stations.py` |
+| 14 | Filter tipe pengguna tampak berlaku di Permintaan & Stasiun, padahal KPI, peta, peringkat, dan detail tidak berubah (kedatangan tidak tercatat per tipe pengguna, sehingga net flow tidak bisa dipisah) | P | H1 / H4 | Tipe pengguna dinyatakan "Tidak berlaku" di halaman ini dan tidak tampil di panel filter; semua isi halaman (termasuk heatmap) dihitung untuk semua pengguna; keterangan singkat di bawah chip; gelembung "stasiun defisit" di Ringkasan menyebut "semua pengguna" | `pages/stations.py`, `pages/executive.py` |
