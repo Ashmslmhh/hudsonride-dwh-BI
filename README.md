@@ -157,6 +157,14 @@ evaluasi ada di `dashboard_v2/` (daftar lengkap di `dashboard_v2/CHANGELOG_v2.md
 - Online: di share.streamlit.io buat app kedua dari repository dan branch yang sama, main file
   `dashboard_v2/app.py`, Python 3.12, isi Secrets yang sama dengan app v1. Kedua app membaca Neon yang sama.
 
+### Dashboard versi 3
+
+`dashboard_v2/` dibekukan setelah Heuristic Evaluation versi 2. Perbaikan dari HE versi 2 dan masukan responden ada
+di `dashboard_v3/` (daftar di `dashboard_v3/CHANGELOG_v3.md`). SUS sesudah perbaikan dijalankan pada versi ini.
+
+- Lokal: `docker compose up -d --build dashboard-v3` → http://localhost:8503.
+- Online: buat app ketiga dari repository dan branch yang sama, main file `dashboard_v3/app.py`, Secrets sama.
+
 Aplikasi tidur bila 12 jam tidak dikunjungi dan Neon mematikan compute saat idle; kunjungan pertama setelah itu
 butuh beberapa detik. Buka dashboard sekali sebelum membagikan link ke responden.
 

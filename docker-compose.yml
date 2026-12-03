@@ -5,6 +5,7 @@
 #   airflow-scheduler  menjalankan DAG hudsonride_etl (bulanan), hudsonride_weather_daily, hudsonride_holiday_yearly
 #   dashboard          dashboard Streamlit v1 (role hr_dashboard, hanya schema mart) -> http://localhost:8501
 #   dashboard-v2       dashboard Streamlit v2 (perbaikan HE + SUS v1)                -> http://localhost:8502
+#   dashboard-v3       dashboard Streamlit v3 (perbaikan HE v2 + masukan responden)  -> http://localhost:8503
 #                      versi online: Streamlit Community Cloud membaca salinan mart di Neon (python -m etl publish-cloud)
 # Jalankan: docker compose up -d --build   (isi .env dulu, lihat .env.example)
 
@@ -167,6 +168,26 @@ services:
       - "8502:8501"
     volumes:
       - ./dashboard_v2:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  dashboard-v3:
+    build:
+      context: ./dashboard_v3
+    image: hudsonride-dashboard:3
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: hudsonride_dw
+      PGUSER: hr_dashboard
+      PGPASSWORD: ${HR_DASHBOARD_PASSWORD}
+      TZ: Asia/Makassar
+    ports:
+      - "8503:8501"
+    volumes:
+      - ./dashboard_v3:/app
     depends_on:
       postgres:
         condition: service_healthy

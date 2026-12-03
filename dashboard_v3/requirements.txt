@@ -1,0 +1,8 @@
+# Versi dipilih yang punya paket siap pakai (wheel) untuk Python 3.12 (Docker lokal) sampai 3.14 (Streamlit Cloud),
+# agar tidak perlu dikompilasi dari sumber saat deploy.
+streamlit>=1.67,<1.68
+plotly==5.24.1
+pandas>=2.3.3,<3
+SQLAlchemy>=2.0.44,<2.1
+psycopg2-binary>=2.9.11,<2.10
+openpyxl==3.1.5
