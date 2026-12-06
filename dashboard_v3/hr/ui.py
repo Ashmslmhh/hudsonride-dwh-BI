@@ -270,7 +270,7 @@ button[data-variant="pills"][aria-pressed="false"] p { color: #64777a; }
 .tip { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
        width: 20px; height: 20px; border-radius: 50%; background: #eaf3f2; color: var(--teal); font-size: 12px; font-weight: 800;
        cursor: help; outline: none; transition: background .4s var(--out), color .4s var(--out), transform .4s var(--out); }
-.tip:hover, .tip:focus { background: var(--teal); color: #ffffff; transform: scale(1.12); }
+.tip:hover, .tip:focus { background: var(--teal); color: #ffffff; transform: scale(1.12); }   /* skala ini dipakai juga di fitBubble (HOVER_SCALE) */
 .tip .bubble { position: absolute; top: calc(100% + 8px); right: -8px; width: 290px; z-index: 80;
        background: #1f2d2e; color: #ffffff; border-radius: 14px; padding: 11px 13px; text-align: left;
        font-size: .84rem; font-weight: 500; line-height: 1.5; letter-spacing: 0; white-space: normal; cursor: default;
@@ -650,23 +650,29 @@ PRINT_JS = """<script>
   });
 
   // ---------- gelembung (?) tidak tertutup sidebar dan tidak keluar layar ----------
-  // Posisi gelembung dihitung saat disorot: dijepit di antara tepi kanan sidebar dan tepi kanan layar,
-  // sehingga selalu utuh di layar sempit, saat zoom browser besar, maupun di kartu paling kiri.
+  // Saat disorot, ikon (?) membesar 1,12x (lihat CSS .tip:hover) dan gelembung di dalamnya ikut membesar dari titik
+  // tengah ikon. Posisi gelembung dihitung dengan memperhitungkan skala itu, lalu dijepit di antara tepi kanan sidebar
+  // dan tepi kanan layar, sehingga selalu utuh di kartu paling kiri, layar sempit, maupun saat zoom browser besar.
+  var HOVER_SCALE = 1.12;
   function fitBubble(t) {
     var b = t.querySelector('.bubble'); if (!b) return;
     b.style.left = ''; b.style.right = ''; b.style.width = '';
+    var s = HOVER_SCALE;
     var sb = document.querySelector('[data-testid="stSidebar"]');
     var minX = (sb ? Math.max(0, sb.getBoundingClientRect().right) : 0) + 8;
     var maxX = document.documentElement.clientWidth - 8;
-    var r = t.getBoundingClientRect();
-    var w = Math.min(b.offsetWidth || 290, Math.max(160, maxX - minX));
-    var opensRight = t.classList.contains('left');            // .left = gelembung membuka ke kanan dari ikon
-    var start = opensRight ? r.left - 8 : r.right + 8 - w;
-    var fixed = Math.min(Math.max(start, minX), maxX - w);
-    if (Math.abs(fixed - start) < 1 && w === (b.offsetWidth || 290)) return;   // posisi bawaan sudah aman
+    var rr = t.getBoundingClientRect(), cx = rr.left + rr.width / 2;   // titik tengah tidak berubah oleh skala
+    var wt = t.offsetWidth;                                           // lebar ikon tanpa skala
+    var w0 = b.offsetWidth || 290;
+    var w = Math.min(w0, Math.max(160, (maxX - minX) / s));
+    var opensRight = t.classList.contains('left');                   // .left = gelembung membuka ke kanan dari ikon
+    var x = opensRight ? -8 : wt + 8 - w;                             // posisi bawaan (koordinat lokal ikon)
+    var vis = cx + s * (x - wt / 2);                                  // tepi kiri gelembung yang terlihat
+    var fixed = Math.min(Math.max(vis, minX), maxX - s * w);
+    if (Math.abs(fixed - vis) < 1 && w === w0) return;                // posisi bawaan sudah aman
     b.style.width = w + 'px';
     b.style.right = 'auto';
-    b.style.left = (fixed - r.left) + 'px';
+    b.style.left = ((fixed - cx) / s + wt / 2) + 'px';
   }
   function tipOf(e) { return e.target && e.target.closest ? e.target.closest('.tip') : null; }
   document.addEventListener('mouseover', function (e) {
