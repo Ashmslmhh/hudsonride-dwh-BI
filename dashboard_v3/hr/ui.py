@@ -285,9 +285,6 @@ button[data-variant="pills"][aria-pressed="false"] p { color: #64777a; }
 .tip .bubble .bx > b:first-child { display: block; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; color: #9fd0c9; }
 .tip.left .bubble { right: auto; left: -8px; transform-origin: top left; }
 .tip.up .bubble { top: auto; bottom: calc(100% + 8px); transform-origin: bottom right; }
-/* arah dibalik oleh skrip bila gelembung akan tertutup sidebar (kartu paling kiri) atau keluar dari layar */
-.tip.flipx .bubble { right: auto; left: -8px; transform-origin: top left; }
-.tip.left.flipx-back .bubble { left: auto; right: -8px; transform-origin: top right; }
 .tip:hover .bubble, .tip:focus .bubble, .tip:focus-within .bubble {
        opacity: 1; visibility: visible; transform: scale(1); transition: transform .53s var(--ease), opacity .4s var(--ease), visibility 0s; }
 
@@ -652,18 +649,24 @@ PRINT_JS = """<script>
     document.documentElement.style.setProperty('--print-zoom', Math.min(1, 1040 / Math.max(w, 1)).toFixed(3));
   });
 
-  // ---------- gelembung (?) tidak tertutup sidebar dan tidak keluar layar: arah buka dibalik otomatis ----------
+  // ---------- gelembung (?) tidak tertutup sidebar dan tidak keluar layar ----------
+  // Posisi gelembung dihitung saat disorot: dijepit di antara tepi kanan sidebar dan tepi kanan layar,
+  // sehingga selalu utuh di layar sempit, saat zoom browser besar, maupun di kartu paling kiri.
   function fitBubble(t) {
     var b = t.querySelector('.bubble'); if (!b) return;
-    t.classList.remove('flipx', 'flipx-back');
+    b.style.left = ''; b.style.right = ''; b.style.width = '';
     var sb = document.querySelector('[data-testid="stSidebar"]');
     var minX = (sb ? Math.max(0, sb.getBoundingClientRect().right) : 0) + 8;
     var maxX = document.documentElement.clientWidth - 8;
-    var r = t.getBoundingClientRect(), w = b.offsetWidth || 290;
+    var r = t.getBoundingClientRect();
+    var w = Math.min(b.offsetWidth || 290, Math.max(160, maxX - minX));
     var opensRight = t.classList.contains('left');            // .left = gelembung membuka ke kanan dari ikon
     var start = opensRight ? r.left - 8 : r.right + 8 - w;
-    if (!opensRight && start < minX && r.left - 8 + w <= maxX) t.classList.add('flipx');
-    if (opensRight && start + w > maxX && r.right + 8 - w >= minX) t.classList.add('flipx-back');
+    var fixed = Math.min(Math.max(start, minX), maxX - w);
+    if (Math.abs(fixed - start) < 1 && w === (b.offsetWidth || 290)) return;   // posisi bawaan sudah aman
+    b.style.width = w + 'px';
+    b.style.right = 'auto';
+    b.style.left = (fixed - r.left) + 'px';
   }
   function tipOf(e) { return e.target && e.target.closest ? e.target.closest('.tip') : null; }
   document.addEventListener('mouseover', function (e) {
