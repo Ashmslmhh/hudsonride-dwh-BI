@@ -1,0 +1,100 @@
+{
+  "/opt/airflow/data/Data_Weather.xlsx": {
+    "signature": "866225:1791864768",
+    "raw_path": "/opt/airflow/data/pipeline/raw/weather__Data_Weather.parquet",
+    "rows": 11785,
+    "batch_id": "W20261118_133120",
+    "ingested_at": "2026-11-18T13:49:36"
+  },
+  "/opt/airflow/data/Data_Holiday.xlsx": {
+    "signature": "910958:1791870292",
+    "raw_path": "/opt/airflow/data/pipeline/raw/holiday__Data_Holiday.parquet",
+    "rows": 18597,
+    "batch_id": "H20261118_133116",
+    "ingested_at": "2026-11-18T13:51:14"
+  },
+  "/opt/airflow/data/Data_CitiBike/JC-202401-citibike-tripdata.xlsx": {
+    "signature": "5213200:1791861967",
+    "raw_path": "/opt/airflow/data/pipeline/raw/trip__JC-202401-citibike-tripdata.parquet",
+    "rows": 50661,
+    "batch_id": "B20261118_133152",
+    "ingested_at": "2026-11-18T13:51:29"
+  },
+  "/opt/airflow/data/Data_CitiBike/JC-202402-citibike-tripdata.xlsx": {
+    "signature": "5549508:1791862034",
+    "raw_path": "/opt/airflow/data/pipeline/raw/trip__JC-202402-citibike-tripdata.parquet",
+    "rows": 55613,
+    "batch_id": "B20261118_133152",
+    "ingested_at": "2026-11-18T13:51:33"
+  },
+  "/opt/airflow/data/Data_CitiBike/JC-202403-citibike-tripdata.xlsx": {
+    "signature": "6598806:1791862096",
+    "raw_path": "/opt/airflow/data/pipeline/raw/trip__JC-202403-citibike-tripdata.parquet",
+    "rows": 65581,
+    "batch_id": "B20261118_133152",
+    "ingested_at": "2026-11-18T13:51:38"
+  },
+  "/opt/airflow/data/Data_CitiBike/JC-202404-citibike-tripdata.xlsx": {
+    "signature": "8046264:1791862183",
+    "raw_path": "/opt/airflow/data/pipeline/raw/trip__JC-202404-citibike-tripdata.parquet",
+    "rows": 79116,
+    "batch_id": "B20261118_133152",
+    "ingested_at": "2026-11-18T13:51:45"
+  },
+  "/opt/airflow/data/Data_CitiBike/JC-202405-citibike-tripdata.xlsx": {
+    "signature": "9597237:1791862227",
+    "raw_path": "/opt/airflow/data/pipeline/raw/trip__JC-202405-citibike-tripdata.parquet",
+    "rows": 97479,
+    "batch_id": "B20261118_133152",
+    "ingested_at": "2026-11-18T13:51:52"
+  },
+  "/opt/airflow/data/Data_CitiBike/JC-202406-citibike-tripdata.xlsx": {
+    "signature": "11549094:1791862264",
+    "raw_path": "/opt/airflow/data/pipeline/raw/trip__JC-202406-citibike-tripdata.parquet",
+    "rows": 111115,
+    "batch_id": "B20261118_133152",
+    "ingested_at": "2026-11-18T13:52:01"
+  },
+  "/opt/airflow/data/Data_CitiBike/JC-202407-citibike-tripdata.xlsx": {
+    "signature": "11259351:1791862309",
+    "raw_path": "/opt/airflow/data/pipeline/raw/trip__JC-202407-citibike-tripdata.parquet",
+    "rows": 112443,
+    "batch_id": "B20261118_133152",
+    "ingested_at": "2026-11-18T13:52:09"
+  },
+  "/opt/airflow/data/Data_CitiBike/JC-202408-citibike-tripdata.xlsx": {
+    "signature": "10161699:1791862351",
+    "raw_path": "/opt/airflow/data/pipeline/raw/trip__JC-202408-citibike-tripdata.parquet",
+    "rows": 106451,
+    "batch_id": "B20261118_133152",
+    "ingested_at": "2026-11-18T13:52:17"
+  },
+  "/opt/airflow/data/Data_CitiBike/JC-202409-citibike-tripdata.xlsx": {
+    "signature": "11256779:1791862386",
+    "raw_path": "/opt/airflow/data/pipeline/raw/trip__JC-202409-citibike-tripdata.parquet",
+    "rows": 115558,
+    "batch_id": "B20261118_133152",
+    "ingested_at": "2026-11-18T13:52:26"
+  },
+  "/opt/airflow/data/Data_CitiBike/JC-202410-citibike-tripdata.xlsx": {
+    "signature": "11287486:1791862433",
+    "raw_path": "/opt/airflow/data/pipeline/raw/trip__JC-202410-citibike-tripdata.parquet",
+    "rows": 118307,
+    "batch_id": "B20261118_133152",
+    "ingested_at": "2026-11-18T13:52:34"
+  },
+  "/opt/airflow/data/Data_CitiBike/JC-202411-citibike-tripdata.xlsx": {
+    "signature": "7995973:1791862473",
+    "raw_path": "/opt/airflow/data/pipeline/raw/trip__JC-202411-citibike-tripdata.parquet",
+    "rows": 85294,
+    "batch_id": "B20261118_133152",
+    "ingested_at": "2026-11-18T13:52:41"
+  },
+  "/opt/airflow/data/Data_CitiBike/JC-202412-citibike-tripdata.xlsx": {
+    "signature": "5462616:1791862558",
+    "raw_path": "/opt/airflow/data/pipeline/raw/trip__JC-202412-citibike-tripdata.parquet",
+    "rows": 54833,
+    "batch_id": "B20261118_133152",
+    "ingested_at": "2026-11-18T13:52:45"
+  }
+}

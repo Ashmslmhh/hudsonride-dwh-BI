@@ -1,0 +1,6 @@
+2026-11-18 15:41:41 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_admin@postgres:5432/hudsonride_dw | mode external
+2026-11-18 15:41:41 | INFO    | [B1 backup database] mulai
+2026-11-18 15:41:55 | INFO    | [B1 backup database] selesai 13.9s | in=None out=None rejected=None | hudsonride_dw_B20261118_154141.dump (87.6 MB, 13.9 s, 0 backup lama dihapus)
+2026-11-18 15:41:55 | INFO    | [R1 DR drill: restore backup] mulai
+2026-11-18 15:42:15 | INFO    | [R1 DR drill: restore backup] selesai 20.3s | in=None out=1,041,566 rejected=None | hudsonride_dw_B20261118_154141.dump dipulihkan dalam 19.7 detik (RTO terukur)
+2026-11-18 15:42:15 | INFO    | RTO terukur: 19.7 detik

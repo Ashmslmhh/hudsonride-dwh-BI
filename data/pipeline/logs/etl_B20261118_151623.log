@@ -1,0 +1,7 @@
+2026-11-18 15:16:23 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_admin@postgres:5432/hudsonride_dw | mode external
+2026-11-18 15:16:23 | INFO    | [R1 DR drill: restore backup] mulai
+2026-11-18 15:16:50 | ERROR   | [R1 DR drill: restore backup] GAGAL setelah 26.6s | RuntimeError: pg_restore gagal (exit 1): pg_restore: error: could not execute query: ERROR:  unrecognized configuration parameter "transaction_timeout"
+Command was: SET transaction_timeout = 0;
+pg_restore: warning: errors ignored on restore: 1
+2026-11-18 15:16:50 | WARNING | audit.etl_step_log tidak dapat ditulis: psql gagal (exit 1): ERROR:  insert or update on table "etl_step_log" violates foreign key constraint "etl_step_log_batch_id_fkey"
+DETAIL:  Key (batch_id)=(B20261118_151623) is not present in table "etl_run".

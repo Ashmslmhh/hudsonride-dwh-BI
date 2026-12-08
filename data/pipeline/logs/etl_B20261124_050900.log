@@ -1,0 +1,12 @@
+2026-11-24 05:09:00 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-11-24 05:09:00 | INFO    | [P1 publikasi mart ke cloud] mulai
+2026-11-24 05:09:11 | INFO    |   mart.station: 532 baris
+2026-11-24 05:09:18 | INFO    |   mart.trip_daily: 1,464 baris
+2026-11-24 05:09:32 | INFO    |   mart.station_hourly: 470,398 baris
+2026-11-24 05:09:40 | INFO    |   mart.weather_hourly: 8,784 baris
+2026-11-24 05:09:48 | INFO    |   mart.route_monthly: 62,127 baris
+2026-11-24 05:09:53 | INFO    |   mart.kpi_monthly: 12 baris
+2026-11-24 05:09:59 | INFO    |   mart.etl_run_history: 16 baris
+2026-11-24 05:10:05 | INFO    |   mart.dq_latest: 14 baris
+2026-11-24 05:10:11 | INFO    |   mart.etl_step_latest: 13 baris
+2026-11-24 05:10:18 | INFO    | [P1 publikasi mart ke cloud] selesai 77.5s | in=543,360 out=543,360 rejected=None | 9 objek, 543,360 baris ke PostgreSQL 16.16 cloud dalam 77.5 s; hak baca: hr_dashboard

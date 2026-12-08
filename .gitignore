@@ -2,9 +2,11 @@
 .env
 secrets.toml
 
-# data sumber dan hasil pipeline (besar; sumber dicantumkan di data/README.md)
-data/*
-!data/README.md
+# data sumber dan hasil pipeline ikut di-commit (lihat data/README.md), kecuali:
+# - backup pg_dump (sekitar 90 MB per file, dibuat ulang setiap run)
+# - stg_trip.csv (235 MB, melebihi batas 100 MB GitHub; versi terkompresinya stg_trip.csv.gz ikut di-commit)
+data/pipeline/backup/
+data/pipeline/clean/stg_trip.csv
 
 # Python / Jupyter
 __pycache__/
@@ -14,6 +16,7 @@ __pycache__/
 
 # lain-lain
 *.log
+!data/pipeline/logs/*.log
 *.dump
 .DS_Store
 Thumbs.db

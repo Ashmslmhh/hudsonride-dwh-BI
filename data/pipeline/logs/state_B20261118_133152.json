@@ -1,0 +1,9 @@
+{
+ "run_mode": "full",
+ "run_months": null,
+ "extracted": 1052451,
+ "rejected": 10885,
+ "loaded": 1041566,
+ "dq_all_passed": true,
+ "staged": 1041566
+}

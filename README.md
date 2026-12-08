@@ -30,14 +30,14 @@ Data sumber (data/) ──► raw zone ──► transform T1–T17 ──► st
 | `sql/hudsonride_dw_schema*.sql` | DDL schema dw (PostgreSQL) dan versi MySQL Workbench untuk menggambar ERD |
 | `dashboard/` | Dashboard Streamlit 5 halaman; hanya membaca schema `mart` sebagai `hr_dashboard` |
 | `docker-compose.yml`, `docker/` | PostgreSQL 16, pgAdmin 4, Airflow 2.10 (LocalExecutor), dashboard Streamlit |
-| `data/` | Tempat data sumber (tidak di-commit), lihat `data/README.md` |
+| `data/` | Dataset sumber, raw zone, staging, baris ditolak, dan log pipeline; lihat `data/README.md` |
 
 ## Menjalankan dengan Docker (Windows 10/11)
 
 Prasyarat: Docker Desktop (WSL 2) berjalan, Git, RAM ≥ 8 GB.
 
-1. **Siapkan data.** Salin `Data_CitiBike/`, `Data_Weather.xlsx`, dan `Data_Holiday.xlsx` dari Google Drive
-   ke folder `data/` (lihat `data/README.md`).
+1. **Periksa data.** `Data_CitiBike/`, `Data_Weather.xlsx`, dan `Data_Holiday.xlsx` sudah tersedia di folder `data/`
+   setelah clone (lihat `data/README.md`); tidak perlu mengunduh ulang.
 2. **Buat file `.env`.** Di PowerShell, dari folder repository:
    ```powershell
    Copy-Item .env.example .env

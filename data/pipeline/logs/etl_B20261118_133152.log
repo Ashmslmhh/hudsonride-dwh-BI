@@ -1,0 +1,127 @@
+2026-11-18 13:31:55 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-11-18 13:31:55 | INFO    | RUN B20261118_133152 dimulai | mode full | bulan semua
+2026-11-18 13:31:56 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-11-18 13:31:56 | INFO    | [E1 extract trip] mulai
+2026-11-18 13:31:56 | ERROR   | [E1 extract trip] GAGAL setelah 0.0s | FileNotFoundError: Tidak ada file trip di /opt/airflow/data/Data_CitiBike
+2026-11-18 13:34:56 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-11-18 13:34:56 | INFO    | [E1 extract trip] mulai
+2026-11-18 13:34:56 | ERROR   | [E1 extract trip] GAGAL setelah 0.0s | FileNotFoundError: Tidak ada file trip di /opt/airflow/data/Data_CitiBike
+2026-11-18 13:42:17 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-11-18 13:42:17 | INFO    | [E1 extract trip] mulai
+2026-11-18 13:42:17 | ERROR   | [E1 extract trip] GAGAL setelah 0.0s | FileNotFoundError: Tidak ada file trip di /opt/airflow/data/Data_CitiBike
+2026-11-18 13:51:25 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-11-18 13:51:25 | INFO    | [E1 extract trip] mulai
+2026-11-18 13:51:29 | INFO    |   JC-202401-citibike-tripdata.xlsx: 50,661 baris -> raw zone
+2026-11-18 13:51:33 | INFO    |   JC-202402-citibike-tripdata.xlsx: 55,613 baris -> raw zone
+2026-11-18 13:51:38 | INFO    |   JC-202403-citibike-tripdata.xlsx: 65,581 baris -> raw zone
+2026-11-18 13:51:45 | INFO    |   JC-202404-citibike-tripdata.xlsx: 79,116 baris -> raw zone
+2026-11-18 13:51:52 | INFO    |   JC-202405-citibike-tripdata.xlsx: 97,479 baris -> raw zone
+2026-11-18 13:52:01 | INFO    |   JC-202406-citibike-tripdata.xlsx: 111,115 baris -> raw zone
+2026-11-18 13:52:09 | INFO    |   JC-202407-citibike-tripdata.xlsx: 112,443 baris -> raw zone
+2026-11-18 13:52:17 | INFO    |   JC-202408-citibike-tripdata.xlsx: 106,451 baris -> raw zone
+2026-11-18 13:52:26 | INFO    |   JC-202409-citibike-tripdata.xlsx: 115,558 baris -> raw zone
+2026-11-18 13:52:34 | INFO    |   JC-202410-citibike-tripdata.xlsx: 118,307 baris -> raw zone
+2026-11-18 13:52:41 | INFO    |   JC-202411-citibike-tripdata.xlsx: 85,294 baris -> raw zone
+2026-11-18 13:52:45 | INFO    |   JC-202412-citibike-tripdata.xlsx: 54,833 baris -> raw zone
+2026-11-18 13:52:45 | INFO    | [E1 extract trip] selesai 79.9s | in=None out=1,052,451 rejected=None | 12 file (2024-01, 2024-02, 2024-03, 2024-04, 2024-05, 2024-06, 2024-07, 2024-08, 2024-09, 2024-10, 2024-11, 2024-12)
+2026-11-18 13:52:45 | INFO    | [E2 extract cuaca NOAA] mulai
+2026-11-18 13:52:45 | INFO    |   Data_Weather.xlsx: 11,785 baris (raw cache W20261118_133120)
+2026-11-18 13:52:45 | INFO    | [E2 extract cuaca NOAA] selesai 0.0s | in=None out=11,785 rejected=None | Data_Weather.xlsx
+2026-11-18 13:52:45 | INFO    | [E3 extract hari libur] mulai
+2026-11-18 13:52:45 | INFO    |   Data_Holiday.xlsx: 18,597 baris (raw cache H20261118_133116)
+2026-11-18 13:52:45 | INFO    | [E3 extract hari libur] selesai 0.0s | in=None out=18,597 rejected=None | Data_Holiday.xlsx
+2026-11-18 13:52:46 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-11-18 13:52:47 | INFO    | [T1-T8 transform trip] mulai
+2026-11-18 13:52:49 | INFO    |   T1 ride_id kosong: 0 | ganda: 24
+2026-11-18 13:52:49 | INFO    |   T2 timestamp tidak valid: 0 | median durasi 6.1 menit
+2026-11-18 13:52:50 | INFO    |   T3 durasi < 1 menit: 7,205 | > 720 menit: 675
+2026-11-18 13:52:50 | INFO    |   T4 stasiun/koordinat kosong: 2,981
+2026-11-18 13:52:50 | INFO    |   T5 domain tidak valid: 0 | jenis sepeda {'electric_bike': 614960, 'classic_bike': 426606} | tipe pengguna {'member': 789490, 'casual': 252076}
+2026-11-18 13:52:50 | INFO    |   T6 periode 2024-01-01 00:06:21 s.d. 2024-12-31 23:54:10.246000
+2026-11-18 13:52:51 | INFO    |   T7 total estimasi pendapatan $4,279,648.44
+2026-11-18 13:52:51 | INFO    |   T8 rata-rata jarak 1.21 km | round trip 41,834
+2026-11-18 13:52:51 | INFO    | [T1-T8 transform trip] selesai 3.6s | in=1,052,451 out=1,041,566 rejected=10,885 | durasi_kurang_1_menit:7,205, stasiun_atau_koordinat_kosong:2,981, durasi_lebih_720_menit:675, ride_id_ganda:24
+2026-11-18 13:52:51 | INFO    | [T9 transform stasiun (SCD2)] mulai
+2026-11-18 13:52:51 | INFO    |   T9 stasiun unik: 531 | versi: 532 | stasiun berganti nama (SCD2): 1 | nama kosong diisi kode: 0 | kota {'New York City': 448, 'Jersey City': 53, 'Hoboken': 30}
+2026-11-18 13:52:51 | INFO    | [T9 transform stasiun (SCD2)] selesai 0.3s | in=None out=532 rejected=None | 531 stasiun, 532 versi
+2026-11-18 13:52:51 | INFO    | [T10-T15 transform cuaca NOAA] mulai
+2026-11-18 13:52:51 | INFO    |   T10 laporan FM-15: 8,781 dari 11,785 | jenis lain {'FM-15': 8781, 'FM-16': 2626, 'SOD': 366, 'SOM': 12}
+2026-11-18 13:52:51 | INFO    |   T11 UTC -> America/New_York, timestamp tidak valid: 0
+2026-11-18 13:52:51 | INFO    |   T12 kelengkapan hasil parsing: {'temperature_c': '100.0%', 'dew_point_c': '100.0%', 'wind_speed_ms': '97.6%', 'visibility_km': '100.0%', 'aw_code': '11.9%'}
+2026-11-18 13:52:51 | INFO    |   T13 jam dalam periode: 8,784 | tanpa laporan: 9 | tetap kosong setelah isi ≤2 jam: 3
+2026-11-18 13:52:51 | INFO    |   T14 kondisi cuaca: {'Clear/Cloudy': 7801, 'Light Rain': 670, 'Fog/Mist': 151, 'Heavy Rain': 123, 'Snow': 36, 'Unknown': 3}
+2026-11-18 13:52:51 | INFO    | [T10-T15 transform cuaca NOAA] selesai 0.1s | in=11,785 out=8,784 rejected=None | 3 jam Unknown
+2026-11-18 13:52:51 | INFO    | [T16-T17 transform hari libur dan kalender] mulai
+2026-11-18 13:52:51 | INFO    |   T16 hari libur US/US-NJ dalam periode: 12 (tahun data [2024]: 12) dari 18,597 baris sumber
+2026-11-18 13:52:51 | INFO    |       2024-01-01  New Year's Day  [Public, Bank]
+2026-11-18 13:52:51 | INFO    |       2024-01-15  Martin Luther King, Jr. Day  [Public, Bank]
+2026-11-18 13:52:51 | INFO    |       2024-02-19  Presidents Day  [Public, Bank]
+2026-11-18 13:52:51 | INFO    |       2024-03-29  Good Friday  [Public]
+2026-11-18 13:52:51 | INFO    |       2024-05-27  Memorial Day  [Public, Bank]
+2026-11-18 13:52:51 | INFO    |       2024-06-19  Juneteenth National Independence Day  [Public, Bank]
+2026-11-18 13:52:51 | INFO    |       2024-07-04  Independence Day  [Public, Bank]
+2026-11-18 13:52:51 | INFO    |       2024-09-02  Labour Day  [Public, Bank]
+2026-11-18 13:52:51 | INFO    |       2024-10-14  Columbus Day  [Bank]
+2026-11-18 13:52:51 | INFO    |       2024-11-11  Veterans Day  [Public, Bank]
+2026-11-18 13:52:51 | INFO    |       2024-11-28  Thanksgiving Day  [Public, Bank]
+2026-11-18 13:52:51 | INFO    |       2024-12-25  Christmas Day  [Public, Bank]
+2026-11-18 13:52:51 | INFO    |   T17 tanggal: 366 (2024-01-01 s.d. 2024-12-31) | {'Weekday': 250, 'Weekend': 104, 'Holiday': 12}
+2026-11-18 13:52:51 | INFO    | [T16-T17 transform hari libur dan kalender] selesai 0.0s | in=18,597 out=366 rejected=None | 12 hari libur pada tahun data
+2026-11-18 13:52:51 | INFO    | [V1 validasi pra-load] mulai
+2026-11-18 13:52:52 | INFO    |   OK    rekonsiliasi extract = valid + rejected
+2026-11-18 13:52:52 | INFO    |   OK    ride_id unik
+2026-11-18 13:52:52 | INFO    |   OK    kolom kunci tidak kosong
+2026-11-18 13:52:52 | INFO    |   OK    durasi 1-720 menit
+2026-11-18 13:52:52 | INFO    |   OK    jarak dan revenue tidak negatif
+2026-11-18 13:52:52 | INFO    |   OK    date_key mulai & selesai ada di dim_date
+2026-11-18 13:52:52 | INFO    |   OK    weather_key mulai & selesai ada di dim_weather
+2026-11-18 13:52:52 | INFO    |   OK    stasiun asal ada di dim_station
+2026-11-18 13:52:52 | INFO    |   OK    stasiun tujuan ada di dim_station
+2026-11-18 13:52:52 | INFO    |   OK    key dimensi unik (date, weather, station version)
+2026-11-18 13:52:52 | INFO    |   baseline UTS trip_extracted: 1,052,451 (sama)
+2026-11-18 13:52:52 | INFO    |   baseline UTS T1_duplicate: 24 (sama)
+2026-11-18 13:52:52 | INFO    |   baseline UTS T3_too_short: 7,205 (sama)
+2026-11-18 13:52:52 | INFO    |   baseline UTS T3_too_long: 675 (sama)
+2026-11-18 13:52:52 | INFO    |   baseline UTS T4_missing: 2,981 (sama)
+2026-11-18 13:52:52 | INFO    |   baseline UTS trip_valid: 1,041,566 (sama)
+2026-11-18 13:52:52 | INFO    |   baseline UTS stations: 531 (sama)
+2026-11-18 13:52:52 | INFO    |   baseline UTS weather_extracted: 11,785 (sama)
+2026-11-18 13:52:52 | INFO    |   baseline UTS weather_fm15: 8,781 (sama)
+2026-11-18 13:52:52 | INFO    |   baseline UTS holidays: 12 (sama)
+2026-11-18 13:52:52 | INFO    |   perbandingan baseline UTS: 10 sama, 0 berbeda
+2026-11-18 13:52:52 | INFO    | [V1 validasi pra-load] selesai 0.4s | in=None out=None rejected=None | 10 pemeriksaan lolos
+2026-11-18 13:52:52 | INFO    | [S1 tulis staging CSV] mulai
+2026-11-18 13:53:01 | INFO    |   stg_trip.csv: 1,041,566 baris
+2026-11-18 13:53:01 | INFO    |   stg_station.csv: 532 baris
+2026-11-18 13:53:01 | INFO    |   stg_weather.csv: 8,784 baris
+2026-11-18 13:53:01 | INFO    |   stg_date.csv: 366 baris
+2026-11-18 13:53:01 | INFO    |   rejected_trip_B20261118_133152.csv: 10,885 baris | {('T1', 'ride_id_ganda'): 24, ('T3', 'durasi_kurang_1_menit'): 7205, ('T3', 'durasi_lebih_720_menit'): 675, ('T4', 'stasiun_atau_koordinat_kosong'): 2981}
+2026-11-18 13:53:01 | INFO    | [S1 tulis staging CSV] selesai 9.6s | in=None out=1,051,248 rejected=None | /opt/airflow/data/pipeline/clean
+2026-11-18 13:53:02 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-11-18 13:53:02 | INFO    | [L1 load data warehouse] mulai
+2026-11-18 13:54:55 | INFO    | [L1 load data warehouse] selesai 113.1s | in=1,041,566 out=1,041,566 rejected=None | dw.fact_route_monthly=62,127 | dw.fact_station_hourly=470,398 | dw.fact_trip=1,041,566
+2026-11-18 13:55:02 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-11-18 13:55:02 | INFO    | [Q1 data quality checks] mulai
+2026-11-18 13:55:09 | INFO    |   LOLOS [CRITICAL] Setiap baris stg_trip ada di fact_trip | expected 1041566 | actual 1041566
+2026-11-18 13:55:09 | INFO    |   LOLOS [CRITICAL] ride_id unik di fact_trip | expected 0 | actual 0
+2026-11-18 13:55:09 | INFO    |   LOLOS [CRITICAL] Durasi di luar batas 1-720 menit | expected 0 | actual 0
+2026-11-18 13:55:09 | INFO    |   LOLOS [CRITICAL] Revenue atau jarak negatif | expected 0 | actual 0
+2026-11-18 13:55:09 | INFO    |   LOLOS [CRITICAL] Total departures fact_station_hourly = total fact_trip | expected 1041566 | actual 1041566
+2026-11-18 13:55:09 | INFO    |   LOLOS [WARNING] Total arrivals = total departures (net flow global = 0) | expected 0 | actual 0
+2026-11-18 13:55:09 | INFO    |   LOLOS [CRITICAL] Revenue fact_trip = fact_station_hourly | expected 4279648.44 | actual 4279648.44
+2026-11-18 13:55:09 | INFO    |   LOLOS [CRITICAL] Trip dan revenue fact_route_monthly = fact_trip | expected 1041566 / 4279648.44 | actual 1041566 / 4279648.44
+2026-11-18 13:55:09 | INFO    |   LOLOS [CRITICAL] dim_station: tepat 1 versi current per station_id | expected 0 | actual 0
+2026-11-18 13:55:09 | INFO    |   LOLOS [CRITICAL] dim_station: valid_from < valid_to | expected 0 | actual 0
+2026-11-18 13:55:09 | INFO    |   LOLOS [WARNING] dim_date tanpa tanggal yang terlewat | expected 366 | actual 366
+2026-11-18 13:55:09 | INFO    |   LOLOS [WARNING] dim_weather tanpa jam yang terlewat | expected 8784 | actual 8784
+2026-11-18 13:55:09 | INFO    |   LOLOS [INFO] Jam cuaca hasil imputasi / Unknown | expected - | actual 9 imputasi / 3 unknown dari 8784
+2026-11-18 13:55:09 | INFO    |   LOLOS [INFO] Perjalanan dengan cuaca Unknown | expected - | actual 41
+2026-11-18 13:55:09 | INFO    | [Q1 data quality checks] selesai 7.5s | in=None out=14 rejected=None | 14/14 lolos
+2026-11-18 13:55:11 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-11-18 13:55:11 | INFO    | [M1 data mart (view per stakeholder)] mulai
+2026-11-18 13:55:28 | INFO    | [M1 data mart (view per stakeholder)] selesai 16.9s | in=None out=8 rejected=None | 4 materialized view + 4 view di schema mart
+2026-11-18 13:55:30 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-11-18 13:55:30 | INFO    | [B1 backup database] mulai
+2026-11-18 13:55:43 | INFO    | [B1 backup database] selesai 13.3s | in=None out=None rejected=None | hudsonride_dw_B20261118_133152.dump (87.6 MB, 13.3 s, 0 backup lama dihapus)
+2026-11-18 13:55:44 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-11-18 13:55:44 | INFO    | RUN SUCCESS | extracted 1,052,451 | rejected 10,885 | loaded 1,041,566

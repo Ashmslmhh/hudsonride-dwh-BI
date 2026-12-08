@@ -1,0 +1,5 @@
+2026-11-18 13:51:16 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-11-18 13:51:16 | INFO    | [E3 extract hari libur] mulai
+2026-11-18 13:51:16 | INFO    |   Data_Holiday.xlsx: 18,597 baris (raw cache H20261118_133116)
+2026-11-18 13:51:16 | INFO    | [E3 extract hari libur] selesai 0.0s | in=None out=18,597 rejected=None | Data_Holiday.xlsx
+2026-11-18 13:51:16 | INFO    | REFRESH holiday SUCCESS | 18,597 baris

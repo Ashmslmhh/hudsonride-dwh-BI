@@ -1,0 +1,5 @@
+2026-12-02 05:49:12 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-12-02 05:49:12 | INFO    | [E2 extract cuaca NOAA] mulai
+2026-12-02 05:49:12 | INFO    |   Data_Weather.xlsx: 11,785 baris (raw cache W20261118_133120)
+2026-12-02 05:49:12 | INFO    | [E2 extract cuaca NOAA] selesai 0.1s | in=None out=11,785 rejected=None | Data_Weather.xlsx
+2026-12-02 05:49:12 | INFO    | REFRESH weather SUCCESS | 11,785 baris

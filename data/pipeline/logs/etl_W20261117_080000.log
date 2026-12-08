@@ -1,0 +1,23 @@
+2026-11-18 13:31:14 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-11-18 13:31:14 | INFO    | [E2 extract cuaca NOAA] mulai
+2026-11-18 13:31:14 | ERROR   | [E2 extract cuaca NOAA] GAGAL setelah 0.0s | FileNotFoundError: File cuaca NOAA tidak ditemukan: /opt/airflow/data/Data_Weather*.xlsx
+2026-11-18 13:31:14 | ERROR   | REFRESH weather FAILED | FileNotFoundError: File cuaca NOAA tidak ditemukan: /opt/airflow/data/Data_Weather*.xlsx
+2026-11-18 13:34:29 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-11-18 13:34:29 | INFO    | [E2 extract cuaca NOAA] mulai
+2026-11-18 13:34:29 | ERROR   | [E2 extract cuaca NOAA] GAGAL setelah 0.0s | FileNotFoundError: File cuaca NOAA tidak ditemukan: /opt/airflow/data/Data_Weather*.xlsx
+2026-11-18 13:34:29 | ERROR   | REFRESH weather FAILED | FileNotFoundError: File cuaca NOAA tidak ditemukan: /opt/airflow/data/Data_Weather*.xlsx
+2026-11-18 13:38:35 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-11-18 13:38:35 | INFO    | [E2 extract cuaca NOAA] mulai
+2026-11-18 13:38:35 | ERROR   | [E2 extract cuaca NOAA] GAGAL setelah 0.0s | FileNotFoundError: File cuaca NOAA tidak ditemukan: /opt/airflow/data/Data_Weather*.xlsx
+2026-11-18 13:38:35 | ERROR   | REFRESH weather FAILED | FileNotFoundError: File cuaca NOAA tidak ditemukan: /opt/airflow/data/Data_Weather*.xlsx
+2026-11-18 13:47:07 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-11-18 13:47:07 | INFO    | [E2 extract cuaca NOAA] mulai
+2026-11-18 13:47:07 | ERROR   | [E2 extract cuaca NOAA] GAGAL setelah 0.0s | FileNotFoundError: File cuaca NOAA tidak ditemukan: /opt/airflow/data/Data_Weather*.xlsx
+2026-11-18 13:47:07 | ERROR   | REFRESH weather FAILED | FileNotFoundError: File cuaca NOAA tidak ditemukan: /opt/airflow/data/Data_Weather*.xlsx
+2026-11-18 13:47:07 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-11-18 13:47:07 | ERROR   | RUN FAILED | task extract_weather gagal: File cuaca NOAA tidak ditemukan: /opt/airflow/data/Data_Weather*.xlsx | log: /opt/airflow/data/pipeline/logs/etl_W20261117_080000.log
+2026-11-18 13:50:58 | INFO    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) | hr_etl@postgres:5432/hudsonride_dw | mode external
+2026-11-18 13:50:58 | INFO    | [E2 extract cuaca NOAA] mulai
+2026-11-18 13:50:58 | INFO    |   Data_Weather.xlsx: 11,785 baris (raw cache W20261118_133120)
+2026-11-18 13:50:58 | INFO    | [E2 extract cuaca NOAA] selesai 0.0s | in=None out=11,785 rejected=None | Data_Weather.xlsx
+2026-11-18 13:50:58 | INFO    | REFRESH weather SUCCESS | 11,785 baris
